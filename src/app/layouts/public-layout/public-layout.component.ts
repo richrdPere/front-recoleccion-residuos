@@ -59,11 +59,11 @@ export class PublicLayoutComponent {
         icon: 'fa-solid fa-route',
       },
 
-      // {
-      //   label: 'Reportar problema',
-      //   route: '/reportar',
-      //   icon: 'fa-solid fa-bullhorn',
-      // },
+      {
+        label: 'Reportar problema',
+        route: '/reportar',
+        icon: 'fa-solid fa-bullhorn',
+      },
     ];
 
   constructor() {

@@ -76,10 +76,7 @@
       <nav class="ml-auto hidden items-center gap-1
                xl:flex" aria-label="Navegación pública">
 
-        @for (
-        item of navigationItems;
-        track item.route
-        ) {
+        @for ( item of navigationItems; track item.route ) {
         <a [routerLink]="item.route" routerLinkActive="
               bg-primary/10
               text-primary

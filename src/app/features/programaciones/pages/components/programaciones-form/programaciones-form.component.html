@@ -358,7 +358,7 @@
                     track personal.id_personal
                     ) {
                     <option [ngValue]="personal.id_personal">
-                      {{ personal.conductor }} — {{ personal.codigo_empleado }}
+                      {{ personal.usuario.persona.nombres }}
                     </option>
                     }
                   </select>
@@ -380,10 +380,7 @@
                     class="select select-bordered w-full">
                     <option [ngValue]="null">Sin supervisor</option>
 
-                    @for (
-                    personal of supervisoresDisponibles;
-                    track personal.id_personal
-                    ) {
+                    @for ( personal of supervisoresDisponibles; track personal.id_personal ) {
                     <option [ngValue]="personal.id_personal">
                       {{ personal.nombre }} — {{ personal.codigo_empleado }}
                     </option>

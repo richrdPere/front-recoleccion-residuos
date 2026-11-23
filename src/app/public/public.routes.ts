@@ -79,14 +79,14 @@ export const publicRoutes: Routes = [
       // ======================================================
       // REPORTAR PROBLEMA
       // ======================================================
-      // {
-      //   path: 'reportar',
+      {
+        path: 'reportar',
 
-      //   loadComponent: () =>
-      //     import(
-      //       './pages/reportar-problema-page/reportar-problema-page.component'
-      //     ).then(m => m.ReportarProblemaPageComponent),
-      // },
+        loadComponent: () =>
+          import(
+            './pages/reportar-problema-page/reportar-problema-page.component'
+          ).then(m => m.ReportarProblemaPageComponent),
+      },
 
       // ======================================================
       // REGISTRO VOLUNTARIO DE ALERTAS
