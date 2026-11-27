@@ -15,7 +15,8 @@ import { PublicQrView } from '../../models/public-qr.model';
 
 // Componentes
 import { PublicPageHeaderComponent } from '../../components/public-page-header/public-page-header.component';
-import { PublicRouteMapComponent } from '../../components/public-route-map/public-route-map.component';
+// import { PublicRouteMapComponent } from '../../components/public-route-map/public-route-map.component';
+import { PublicLiveMapComponent } from '../../components/public-live-map/public-live-map.component';
 
 @Component({
   selector: 'app-seguimiento-publico-page',
@@ -25,7 +26,8 @@ import { PublicRouteMapComponent } from '../../components/public-route-map/publi
     FormsModule,
     RouterLink,
     PublicPageHeaderComponent,
-    PublicRouteMapComponent,
+    // PublicRouteMapComponent,
+    PublicLiveMapComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './seguimiento-publico-page.component.html',

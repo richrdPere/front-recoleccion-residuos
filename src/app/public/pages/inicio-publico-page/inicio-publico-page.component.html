@@ -1,43 +1,146 @@
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
 
-      <section
-        class="overflow-hidden rounded-3xl border border-base-300
-               bg-base-100 p-6 shadow-sm sm:p-10"
-      >
-        <div class="grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <span
-              class="inline-flex rounded-full bg-success/10
-                     px-3 py-2 text-xs font-semibold text-success"
-            >
-              Municipalidad Provincial de Calca
+  <section class="overflow-hidden rounded-3xl border border-base-300
+               bg-base-100 p-6 shadow-sm sm:p-10">
+    <div class="grid items-center gap-8 lg:grid-cols-2">
+      <div>
+        <span class="inline-flex rounded-full bg-success/10
+                     px-3 py-2 text-xs font-semibold text-success">
+          Municipalidad Provincial de Calca
+        </span>
+
+        <h1 class="mt-5 text-3xl font-bold leading-tight
+                     tracking-tight sm:text-4xl">
+          Consulta la recolección de residuos en tu sector
+        </h1>
+
+        <p class="mt-4 max-w-xl text-sm leading-7 text-base-content/65">
+          Encuentra horarios, revisa los servicios programados
+          y consulta el seguimiento del vehículo desde tu navegador.
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a routerLink="/consulta" class="btn btn-primary">
+            <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+            Consultar mi sector
+          </a>
+
+          <a routerLink="/cronogramas" class="btn btn-outline">
+            Ver cronogramas
+          </a>
+        </div>
+      </div>
+
+      <section class="rounded-3xl border border-primary/10
+         bg-primary/5 p-4 sm:p-6" aria-labelledby="descarga-app-titulo">
+
+        <!-- Encabezado -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="descarga-app-titulo" class="text-lg font-bold">
+            Aplicación ciudadana
+          </h2>
+
+          <span class="badge badge-success badge-outline gap-1">
+            <i class="fa-brands fa-android" aria-hidden="true">
+            </i>
+
+            Android
+          </span>
+        </div>
+
+        <!-- QR y contenido en paralelo -->
+        <div class="mt-4 grid grid-cols-[112px_minmax(0,1fr)]
+           items-center gap-4
+           sm:grid-cols-[144px_minmax(0,1fr)] sm:gap-5">
+
+          <!-- QR con tamaño compacto -->
+          <figure class="m-0 flex aspect-square w-full
+             items-center justify-center overflow-hidden
+             rounded-xl bg-white shadow-sm" [attr.aria-busy]="generandoQr">
+
+            @if (generandoQr) {
+            <span class="loading loading-spinner loading-md text-neutral" role="status"
+              aria-label="Generando código QR">
             </span>
+            } @else if (qrApkDataUrl) {
+            <img [src]="qrApkDataUrl" width="320" height="320" class="block h-auto w-full" alt="Escanea para descargar la aplicación
+               de recolección de residuos de Calca">
+            } @else {
+            <div class="p-2 text-center text-neutral/60">
+              <i class="fa-solid fa-qrcode text-3xl" aria-hidden="true">
+              </i>
 
-            <h1
-              class="mt-5 text-3xl font-bold leading-tight
-                     tracking-tight sm:text-4xl"
-            >
-              Consulta la recolección de residuos en tu sector
-            </h1>
+              <p class="mt-2 text-xs">
+                QR no disponible
+              </p>
+            </div>
+            }
+          </figure>
 
-            <p class="mt-4 max-w-xl text-sm leading-7 text-base-content/65">
-              Encuentra horarios, revisa los servicios programados
-              y consulta el seguimiento del vehículo desde tu navegador.
+          <!-- Información y descarga -->
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold sm:text-base">
+              Escanea y descarga
+            </h3>
+
+            <p class="mt-2 text-xs leading-5
+               text-base-content/65 sm:text-sm">
+              Usa la cámara de tu celular para obtener la aplicación movil.
             </p>
 
-            <div class="mt-7 flex flex-wrap gap-3">
-              <a routerLink="/consulta" class="btn btn-primary">
-                <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
-                Consultar mi sector
-              </a>
+            <!-- <p class="mt-2 text-xs leading-5
+               text-base-content/65 sm:text-sm">
+              Usa la cámara de tu celular o descarga
+              directamente la aplicación.
+            </p> -->
 
-              <a routerLink="/cronogramas" class="btn btn-outline">
-                Ver cronogramas
-              </a>
-            </div>
+            <!-- <a [href]="apkUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm mt-3
+               h-auto min-h-9 w-full
+               whitespace-normal px-2 py-2
+               text-xs sm:w-auto sm:px-4 sm:text-sm">
+
+              <i class="fa-solid fa-download" aria-hidden="true">
+              </i>
+
+              Descargar app
+            </a>
+
+            <p class="mt-2 text-xs text-base-content/50">
+              Archivo APK para Android
+            </p> -->
           </div>
+        </div>
 
-          <div class="rounded-3xl bg-primary/5 p-6 sm:p-8">
+        <!-- Error y reintento -->
+        @if (errorQr) {
+        <div class="mt-3 flex flex-wrap items-center gap-2
+             text-xs text-base-content/70" role="alert">
+
+          <span>{{ errorQr }}</span>
+
+          <button type="button" class="btn btn-xs btn-ghost" [disabled]="generandoQr" (click)="generarQrApk()">
+            Reintentar QR
+          </button>
+        </div>
+        }
+
+        <!-- Consulta pública -->
+        <div class="mt-4 border-t border-base-300 pt-3">
+          <a routerLink="/consulta" class="inline-flex items-center gap-2
+             text-xs font-semibold text-primary
+             hover:underline sm:text-sm">
+
+            <i class="fa-solid fa-location-dot" aria-hidden="true">
+            </i>
+
+            Consultar mi sector sin instalar la app
+
+            <i class="fa-solid fa-arrow-right" aria-hidden="true">
+            </i>
+          </a>
+        </div>
+      </section>
+      <!-- <div class="rounded-3xl bg-primary/5 p-6 sm:p-8">
             <div
               class="mx-auto flex size-24 items-center justify-center
                      rounded-3xl bg-base-100 text-5xl text-primary shadow-sm"
@@ -60,74 +163,62 @@
             <p class="mt-5 text-center text-xs text-base-content/50">
               Consulta pública desde el navegador
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-label="Servicios de consulta" class="mt-8">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          @for (item of accesos; track item.ruta) {
-            <a
-              [routerLink]="item.ruta"
-              class="group rounded-2xl border border-base-300
-                     bg-base-100 p-5 shadow-sm transition-colors
-                     hover:border-primary focus-visible:outline focus-visible:outline-primary"
-            >
-              <div
-                class="flex size-11 items-center justify-center
-                       rounded-xl bg-primary/10 text-lg text-primary"
-              >
-                <i [class]="item.icono" aria-hidden="true"></i>
-              </div>
-
-              <h2 class="mt-4 font-bold">
-                {{ item.titulo }}
-              </h2>
-
-              <p class="mt-2 text-sm leading-6 text-base-content/60">
-                {{ item.descripcion }}
-              </p>
-
-              <span
-                class="mt-4 inline-flex items-center gap-2
-                       text-sm font-semibold text-primary"
-              >
-                Consultar
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-              </span>
-            </a>
-          }
-        </div>
-      </section>
-
-      <section
-        class="mt-8 flex flex-col gap-5 rounded-3xl
-               border border-base-300 bg-base-100 p-6 sm:flex-row
-               sm:items-center sm:justify-between"
-      >
-        <div>
-          <h2 class="text-lg font-bold">
-            Avisos del servicio
-          </h2>
-
-          <p class="mt-2 text-sm leading-6 text-base-content/65">
-            Revisa el formulario de registro voluntario y las
-            preferencias disponibles.
-          </p>
-        </div>
-
-        <a routerLink="/registro-alertas" class="btn btn-outline shrink-0">
-          <i class="fa-regular fa-bell" aria-hidden="true"></i>
-          Registro de avisos
-        </a>
-      </section>
-
-      <div
-        role="note"
-        class="mt-6 rounded-2xl bg-warning/10 p-4
-               text-sm leading-6 text-base-content/70"
-      >
-        Vista de demostración. Las consultas y formularios
-        están pendientes de conexión con los servicios municipales.
-      </div>
+          </div> -->
     </div>
+  </section>
+
+  <section aria-label="Servicios de consulta" class="mt-8">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (item of accesos; track item.ruta) {
+      <a [routerLink]="item.ruta" class="group rounded-2xl border border-base-300
+                     bg-base-100 p-5 shadow-sm transition-colors
+                     hover:border-primary focus-visible:outline focus-visible:outline-primary">
+        <div class="flex size-11 items-center justify-center
+                       rounded-xl bg-primary/10 text-lg text-primary">
+          <i [class]="item.icono" aria-hidden="true"></i>
+        </div>
+
+        <h2 class="mt-4 font-bold">
+          {{ item.titulo }}
+        </h2>
+
+        <p class="mt-2 text-sm leading-6 text-base-content/60">
+          {{ item.descripcion }}
+        </p>
+
+        <span class="mt-4 inline-flex items-center gap-2
+                       text-sm font-semibold text-primary">
+          Consultar
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+      }
+    </div>
+  </section>
+
+  <section class="mt-8 flex flex-col gap-5 rounded-3xl
+               border border-base-300 bg-base-100 p-6 sm:flex-row
+               sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-lg font-bold">
+        Avisos del servicio
+      </h2>
+
+      <p class="mt-2 text-sm leading-6 text-base-content/65">
+        Revisa el formulario de registro voluntario y las
+        preferencias disponibles.
+      </p>
+    </div>
+
+    <a routerLink="/registro-alertas" class="btn btn-outline shrink-0">
+      <i class="fa-regular fa-bell" aria-hidden="true"></i>
+      Registro de avisos
+    </a>
+  </section>
+
+  <div role="note" class="mt-6 rounded-2xl bg-warning/10 p-4
+               text-sm leading-6 text-base-content/70">
+    Vista de demostración. Las consultas y formularios
+    están pendientes de conexión con los servicios municipales.
+  </div>
+</div>

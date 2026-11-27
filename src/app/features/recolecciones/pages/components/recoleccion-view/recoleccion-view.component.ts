@@ -12,12 +12,16 @@ interface EvidenciaDetalle extends RecoleccionEvidenciaData {
   urlVisualizacion: string | null;
 }
 
+// Componentes
+import { EvidenciaArchivoComponent } from '../evidencia-archivo/evidencia-archivo.component';
+
 @Component({
   selector: 'recoleccion-view',
   standalone: true,
   imports: [
     CommonModule,
     DatePipe,
+    // EvidenciaArchivoComponent,
   ],
   templateUrl: './recoleccion-view.component.html',
   styles: ``,

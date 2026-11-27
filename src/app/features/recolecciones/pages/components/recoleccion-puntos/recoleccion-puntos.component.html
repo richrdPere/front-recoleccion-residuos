@@ -81,8 +81,12 @@
       <tbody>
         @for (punto of puntosPaginados; track punto.id_ruta_punto) {
         <tr class="hover">
+
+          <!-- Orden -->
           <td>{{ punto.orden }}</td>
 
+
+          <!-- Puntos -->
           <td class="min-w-44">
             <p class="font-semibold">{{ punto.nombre }}</p>
 
@@ -92,6 +96,7 @@
             </p>
           </td>
 
+          <!-- Estado -->
           <td>
             <span class="badge badge-outline" [class.badge-success]="punto.estado_atencion === 'ATENDIDO'"
               [class.badge-error]="punto.estado_atencion === 'OMITIDO'"
@@ -100,6 +105,7 @@
             </span>
           </td>
 
+          <!-- Responsable -->
           <td class="min-w-44">
             @if (punto.recoleccion; as registro) {
             <p class="font-medium">
@@ -131,12 +137,13 @@
             }
           </td>
 
+          <!-- Ubicacion -->
           <td class="min-w-44 text-xs">
             <p>Radio configurado: {{ punto.radio_atencion_metros }} m</p>
 
             @if (punto.recoleccion; as registro) {
-            <p>Latitud: {{ registro.latitud ?? 'Sin registrar' }}</p>
-            <p>Longitud: {{ registro.longitud ?? 'Sin registrar' }}</p>
+            <!-- <p>Latitud: {{ registro.latitud ?? 'Sin registrar' }}</p>
+            <p>Longitud: {{ registro.longitud ?? 'Sin registrar' }}</p> -->
 
             <p>
               Distancia:
@@ -158,6 +165,7 @@
             }
           </td>
 
+          <!-- OBservaciones -->
           <td class="min-w-52">
             @if (punto.recoleccion; as registro) {
             @if (registro.resultado_atencion === 'OMITIDO') {
@@ -174,22 +182,39 @@
             }
           </td>
 
+          <!-- Acciones -->
           <td>
             @if (punto.recoleccion; as registro) {
-            <div class="flex flex-wrap gap-1">
-              <button type="button" class="btn btn-sm btn-ghost" (click)="abrirDetalle(punto)">
-                Detalle
-              </button>
+            <div class="flex items-center justify-center gap-1">
 
-              <button type="button" class="btn btn-sm btn-ghost" (click)="abrirEvidencias(punto)">
+              <!-- Detalle -->
+              <div class="tooltip tooltip-left" data-tip="Detalle del recorrido">
+                <button type="button" class="btn btn-ghost btn-sm btn-square" title="Detalle del recorrido"
+                  aria-label="Detalle del recorrido" (click)="abrirDetalle(punto)">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+
+
+              <!-- <button type="button" class="btn btn-sm btn-ghost" (click)="abrirEvidencias(punto)">
                 Evidencias
-              </button>
+              </button> -->
 
+              <!-- Anular -->
               @if (registro.estado_recoleccion === 'REGISTRADA') {
-              <button type="button" class="btn btn-sm btn-ghost text-error" (click)="abrirAnulacion(punto)">
-                Anular
-              </button>
+              <div class="tooltip tooltip-left" data-tip="Anular recolección">
+                <button type="button" class="btn btn-sm btn-ghost text-error" (click)="abrirAnulacion(punto)"
+                  aria-label="Anular recolección">
+                  <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                </button>
+              </div>
+
               }
+            </div>
+            }
+            @else {
+            <div>
+              <span>Sin acciones</span>
             </div>
             }
           </td>

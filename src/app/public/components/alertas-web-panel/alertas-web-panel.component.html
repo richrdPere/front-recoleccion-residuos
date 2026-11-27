@@ -1,0 +1,42 @@
+@if (web.estado$ | async; as estado) {
+@if (estado.registrado) {
+<section class="mb-5 space-y-4 rounded-2xl
+                 border border-base-300 bg-base-100 p-5" [attr.aria-busy]="estado.ocupado">
+
+  <h2 class="font-bold">
+    Avisos de este navegador
+  </h2>
+
+  <p class="text-sm">
+    {{ estado.mensaje ||
+    'Tu registro está disponible. Puedes activar las notificaciones.' }}
+  </p>
+
+  @if (estado.error) {
+  <div class="alert alert-error" role="alert">
+    <span>{{ estado.error }}</span>
+  </div>
+  }
+
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-sm" [disabled]="estado.ocupado" (click)="web.activar()">
+      {{ estado.activo
+      ? 'Revalidar notificaciones'
+      : 'Activar notificaciones' }}
+    </button>
+
+    <button type="button" class="btn btn-outline btn-sm" [disabled]="estado.ocupado" (click)="web.desactivar()">
+      Desactivar avisos
+    </button>
+
+    <button type="button" class="btn btn-ghost btn-sm" [disabled]="estado.ocupado" (click)="cambiarRegistro()">
+      Cambiar registro
+    </button>
+  </div>
+
+  <p class="text-xs text-base-content/60">
+    Consultar la web no requiere activar notificaciones.
+  </p>
+</section>
+}
+}

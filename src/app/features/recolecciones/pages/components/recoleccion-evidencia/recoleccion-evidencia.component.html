@@ -179,12 +179,12 @@
           </td>
 
           <td>
-            <p class="text-sm">
+            <!-- <p class="text-sm">
               {{
               evidencia.usuario_registro?.username ||
               'No disponible'
               }}
-            </p>
+            </p> -->
 
             <p class="text-xs text-base-content/60">
               Usuario #{{ evidencia.id_usuario }}
@@ -234,6 +234,17 @@
           </td>
 
           <td>
+            @if (evidencia.estado_evidencia === 'ACTIVA') {
+            <recoleccion-evidencia-archivo [idRecoleccion]="idRecoleccion" [idEvidencia]="evidencia.id_evidencia"
+              [nombre]="evidencia.nombre_original">
+            </recoleccion-evidencia-archivo>
+            } @else {
+            <span class="text-xs text-base-content/60">
+              Evidencia anulada
+            </span>
+            }
+          </td>
+          <!-- <td>
             <div class="flex justify-end gap-1">
               @if (evidencia.urlVisualizacion) {
               <a [href]="evidencia.urlVisualizacion" target="_blank" rel="noopener noreferrer"
@@ -260,7 +271,7 @@
               </button>
               }
             </div>
-          </td>
+          </td> -->
         </tr>
         } @empty {
         <tr>

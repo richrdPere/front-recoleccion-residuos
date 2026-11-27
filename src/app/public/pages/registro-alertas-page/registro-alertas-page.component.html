@@ -1,6 +1,12 @@
 <div class="mx-auto max-w-3xl px-4 py-7 sm:px-6">
+
+  <!-- mensaje de confirmacion -->
   <app-public-page-header titulo="Registro de avisos" descripcion="Registra tus datos y elige los avisos de tu sector."
     etiqueta="Avisos ciudadanos" icono="fa-regular fa-bell" />
+
+  <!-- Alerta recibida -->
+  <app-alertas-web-panel (nuevoRegistro)="reiniciarRegistro()">
+  </app-alertas-web-panel>
 
   @if (cargandoInicial) {
   <div class="mb-5 flex items-center gap-3 rounded-xl bg-base-200 p-4" role="status">
@@ -36,7 +42,7 @@
         Nombre completo
       </label>
 
-      <input id="aviso-nombre" type="text" autocomplete="name" maxlength="100" class="input input-bordered w-full"
+      <input id="aviso-nombre" type="text" autocomplete="name" maxlength="100" class="input input-bordered w-full" placeholder="Ingrese sus nombres completos"
         formControlName="nombre" [attr.aria-invalid]="invalido('nombre')" />
 
       @if (invalido('nombre')) {

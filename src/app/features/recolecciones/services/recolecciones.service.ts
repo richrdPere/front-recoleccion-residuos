@@ -233,4 +233,23 @@ export class RecoleccionesService {
         this.authStorage.getAccessToken(),
     });
   }
+
+  getEvidenciaContenido(
+    idRecoleccion: number | string,
+    idEvidencia: number | string,
+  ): Observable<Blob> {
+    const headers = this.getJsonHeaders().set(
+      'x-client-origin',
+      'WEB',
+    );
+
+    return this.http.get(
+      `${this.API_BASE}/${idRecoleccion}` +
+      `/evidencias/${idEvidencia}/contenido`,
+      {
+        headers,
+        responseType: 'blob',
+      },
+    );
+  }
 }

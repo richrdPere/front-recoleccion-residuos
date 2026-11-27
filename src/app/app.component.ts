@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 // Services
 import { NotificacionesSesionService } from './features/notificaciones/services/notificaciones-sesion.service';
+import { AlertasWebService } from './public/services/alertas-web.service';
 
 @Component({
   selector: 'app-root',
@@ -17,7 +18,10 @@ export class App {
 
   private readonly notificacionesSesion = inject(NotificacionesSesionService);
 
+  private readonly alertasWeb = inject(AlertasWebService);
+
   constructor() {
     this.notificacionesSesion.iniciar();
+      this.alertasWeb.iniciar();
   }
 }

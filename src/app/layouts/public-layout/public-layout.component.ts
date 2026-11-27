@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, PLATFORM_ID, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgClass } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 // Interface
@@ -16,6 +16,7 @@ interface PublicNavItem {
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
+      NgClass,
   ],
   templateUrl: './public-layout.component.html',
   styles: ``,

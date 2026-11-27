@@ -1,0 +1,160 @@
+<section
+  class="overflow-hidden rounded-2xl
+         border border-base-300 bg-base-100"
+  aria-labelledby="mapa-publico-titulo">
+
+  <header class="space-y-4 border-b border-base-300 p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3
+          id="mapa-publico-titulo"
+          class="text-lg font-bold">
+          Recorridos y vehículos
+        </h3>
+
+        <p class="mt-1 text-xs text-base-content/60">
+          {{ candidatos.length }} recorridos activos o pausados
+          · {{ totalGps }} vehículos visibles
+        </p>
+      </div>
+
+      @if (enVivo) {
+        <span class="badge badge-success badge-outline gap-2">
+          <span class="size-2 rounded-full bg-success"></span>
+          En vivo
+        </span>
+      } @else {
+        <span class="badge badge-outline">
+          Actualización periódica
+        </span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <select
+        #selector
+        class="select select-bordered min-w-0 flex-1"
+        aria-label="Seleccionar recorrido"
+        [value]="seleccion"
+        (change)="seleccionar(selector.value)">
+
+        <option value="">
+          Todos los recorridos
+        </option>
+
+        @for (item of candidatos; track item.id_recorrido) {
+          <option [value]="item.id_recorrido">
+            {{ item.ruta.codigo }}
+            · Recorrido {{ item.id_recorrido }}
+            {{ item.estado === 'PAUSADO' ? '· Pausado' : '' }}
+          </option>
+        }
+      </select>
+
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          (click)="ajustarVista()">
+          <i
+            class="fa-solid fa-expand"
+            aria-hidden="true">
+          </i>
+
+          Ajustar vista
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          (click)="actualizar()">
+          <i
+            class="fa-solid fa-rotate"
+            aria-hidden="true">
+          </i>
+
+          Actualizar
+        </button>
+      </div>
+    </div>
+
+    @if (!estado.datos && !estado.error) {
+      <p class="flex items-center gap-2 text-sm" role="status">
+        <span class="loading loading-spinner loading-xs"></span>
+        Consultando recorridos…
+      </p>
+    }
+
+    @if (estado.error) {
+      <p class="text-sm text-warning" role="status">
+        {{ estado.error }}
+        Las posiciones dejarán de mostrarse si pierden vigencia.
+      </p>
+    }
+
+    @if (estado.datos && !candidatos.length) {
+      <p class="text-sm text-base-content/65" role="status">
+        No hay recorridos activos para esta consulta.
+      </p>
+    }
+
+    @if (errorMapa) {
+      <p class="text-sm text-error" role="alert">
+        {{ errorMapa }}
+      </p>
+    }
+  </header>
+
+  <!-- Siempre presente para inicializar Mapbox -->
+  <div
+    #contenedor
+    class="h-105 w-full sm:h-130"
+    role="region"
+    aria-label="Mapa de rutas y vehículos recolectores">
+  </div>
+
+  <div class="space-y-3 border-t border-base-300 p-4">
+    <div class="grid gap-2 sm:grid-cols-2">
+      @for (item of visibles; track item.id_recorrido) {
+        <div class="flex items-start gap-3 rounded-xl bg-base-200 p-3">
+          <span
+            class="mt-1 size-3 shrink-0 rounded-full"
+            [style.backgroundColor]="colorRuta(item.ruta.color)"
+            aria-hidden="true">
+          </span>
+
+          <div class="min-w-0">
+            <p class="text-sm font-semibold">
+              {{ item.ruta.codigo }} · {{ item.ruta.nombre }}
+            </p>
+
+            <p class="mt-1 text-xs text-base-content/65">
+              Recorrido {{ item.id_recorrido }}
+              · {{ item.estado === 'PAUSADO' ? 'Pausado' : 'En curso' }}
+              · {{ ubicacionVigente(item) ? 'GPS vigente' : 'Sin GPS vigente' }}
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (estado.datos?.truncado) {
+      <p class="text-xs text-warning">
+        Hay más recorridos activos de los que muestra este mapa.
+      </p>
+    }
+
+    <p class="text-xs leading-5 text-base-content/60">
+      Las líneas muestran las rutas programadas.
+      Los vehículos se muestran con ubicación aproximada.
+      Puedes mover el mapa y volver a encuadrarlo con “Ajustar vista”.
+    </p>
+
+    @if (estado.datos; as datos) {
+      <p class="text-xs text-base-content/50">
+        Información consultada:
+        {{ datos.generado_en | date:'dd/MM/yyyy HH:mm:ss':'-0500' }}
+      </p>
+    }
+  </div>
+</section>

@@ -1,8 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-} from '@angular/core';
-
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -10,9 +7,80 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './inicio-publico-page.component.html' ,
+  templateUrl: './inicio-publico-page.component.html',
 })
-export class InicioPublicoPageComponent {
+export class InicioPublicoPageComponent implements OnInit {
+
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
+
+  readonly apkUrl = 'http://municalca.gob.pe/style/app-release.apk';
+
+  qrApkDataUrl: string | null = null;
+
+  generandoQr = false;
+  errorQr = '';
+
+  ngOnInit(): void {
+    if (this.navegador) {
+      void this.generarQrApk();
+    }
+  }
+
+  async generarQrApk(): Promise<void> {
+    if (
+      !this.navegador ||
+      this.generandoQr ||
+      this.destroyRef.destroyed
+    ) {
+      return;
+    }
+
+    this.generandoQr = true;
+    this.errorQr = '';
+
+    this.cdr.markForCheck();
+
+    try {
+      const QRCode = await import('qrcode');
+
+      const imagen = await QRCode.toDataURL(
+        this.apkUrl,
+        {
+          errorCorrectionLevel: 'M',
+
+          width: 320,
+
+          // Mantener el margen blanco para facilitar la lectura.
+          margin: 4,
+
+          color: {
+            dark: '#000000',
+            light: '#ffffff',
+          },
+        },
+      );
+
+      if (!this.destroyRef.destroyed) {
+        this.qrApkDataUrl = imagen;
+      }
+    } catch {
+      if (!this.destroyRef.destroyed) {
+        this.errorQr =
+          'No se pudo generar el código QR. ' +
+          'Puedes utilizar el botón de descarga.';
+      }
+    } finally {
+      if (!this.destroyRef.destroyed) {
+        this.generandoQr = false;
+
+        this.cdr.markForCheck();
+      }
+    }
+  }
+
+  // ACCESOS
   readonly accesos = [
     {
       titulo: 'Mi sector',

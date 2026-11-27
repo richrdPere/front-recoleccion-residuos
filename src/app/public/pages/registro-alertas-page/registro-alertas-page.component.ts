@@ -1,44 +1,18 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Subject, Subscription, finalize, forkJoin, takeUntil } from 'rxjs';
 
-import {
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+// Modelos
+import { PublicRouteOption, PublicZone } from '../../models/public-catalog.model';
 
-import {
-  Subject,
-  Subscription,
-  finalize,
-  forkJoin,
-  takeUntil,
-} from 'rxjs';
+// Services
+import { PublicScheduleService } from '../../services/public-schedule.service';
+import { ConsentimientoAlertas, PublicCitizenService, RegistroAlertaPublicaRequest } from '../../services/public-citizen.service';
+import { AlertasWebService } from '../../services/alertas-web.service';
 
-import {
-  PublicPageHeaderComponent,
-} from '../../components/public-page-header/public-page-header.component';
-
-import {
-  PublicScheduleService,
-} from '../../services/public-schedule.service';
-
-import {
-  ConsentimientoAlertas,
-  PublicCitizenService,
-  RegistroAlertaPublicaRequest,
-} from '../../services/public-citizen.service';
-
-import {
-  PublicRouteOption,
-  PublicZone,
-} from '../../models/public-catalog.model';
+// Componentes
+import { PublicPageHeaderComponent } from '../../components/public-page-header/public-page-header.component';
+import { AlertasWebPanelComponent } from '../../components/alertas-web-panel/alertas-web-panel.component';
 
 @Component({
   selector: 'app-registro-alertas-page',
@@ -47,30 +21,22 @@ import {
   imports: [
     ReactiveFormsModule,
     PublicPageHeaderComponent,
+    AlertasWebPanelComponent,
   ],
 
   changeDetection: ChangeDetectionStrategy.OnPush,
 
-  templateUrl:
-    './registro-alertas-page.component.html',
+  templateUrl: './registro-alertas-page.component.html',
 })
-export class RegistroAlertasPageComponent
-  implements OnInit, OnDestroy {
+export class RegistroAlertasPageComponent implements OnInit, OnDestroy {
 
-  private readonly fb =
-    inject(NonNullableFormBuilder);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly catalogo = inject(PublicScheduleService);
+  private readonly ciudadano = inject(PublicCitizenService);
+  private readonly alertasWeb = inject(AlertasWebService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  private readonly catalogo =
-    inject(PublicScheduleService);
-
-  private readonly ciudadano =
-    inject(PublicCitizenService);
-
-  private readonly cdr =
-    inject(ChangeDetectorRef);
-
-  private readonly destroy$ =
-    new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   private rutasSub?: Subscription;
 
@@ -80,8 +46,7 @@ export class RegistroAlertasPageComponent
   zonas: PublicZone[] = [];
   rutas: PublicRouteOption[] = [];
 
-  consentimiento:
-    ConsentimientoAlertas | null = null;
+  consentimiento: ConsentimientoAlertas | null = null;
 
   cargandoInicial = false;
   cargandoRutas = false;
@@ -125,6 +90,17 @@ export class RegistroAlertasPageComponent
   });
 
   ngOnInit(): void {
+    this.alertasWeb.iniciar();
+
+    this.registrado =
+      this.alertasWeb.tieneRegistro;
+
+    if (this.registrado) {
+      this.mensaje =
+        'Ya existe un registro en este navegador. ' +
+        'Puedes administrar sus avisos o cambiar el registro.';
+    }
+
     this.cargarDatos();
   }
 
@@ -142,9 +118,7 @@ export class RegistroAlertasPageComponent
 
     forkJoin({
       zonas: this.catalogo.getZonas(),
-
-      consentimiento:
-        this.ciudadano.getConfiguracion(),
+      consentimiento: this.ciudadano.getConfiguracion(),
     })
       .pipe(
         takeUntil(this.destroy$),
@@ -365,29 +339,44 @@ export class RegistroAlertasPageComponent
 
           this.mensaje =
             'Tus datos y preferencias fueron guardados. ' +
-            'Falta habilitar y vincular las notificaciones ' +
-            'de este navegador.';
+            'Pulsa “Activar notificaciones” para autorizar los avisos de este navegador.';
 
-          // Se conserva la referencia para el próximo
-          // paso de vinculación. No guardar nombre/celular.
-          try {
-            localStorage.setItem(
-              'recoleccion_alertas_registro_v1',
+          const conservado = this.alertasWeb.guardarRegistro(
+            resultado.id_suscripcion,
+            this.claveRegistro,
+          );
 
-              JSON.stringify({
-                id_suscripcion:
-                  resultado.id_suscripcion,
-
-                clave_registro:
-                  this.claveRegistro,
-              }),
-            );
-          } catch {
-            // El registro del servidor ya fue confirmado.
+          if (!conservado) {
             this.mensaje +=
-              ' El navegador no pudo conservar ' +
-              'la referencia local del registro.';
+              ' La referencia del registro solo estará disponible ' +
+              'mientras mantengas abierta esta página.';
           }
+
+          // this.mensaje =
+          //   'Tus datos y preferencias fueron guardados. ' +
+          //   'Falta habilitar y vincular las notificaciones ' +
+          //   'de este navegador.';
+
+          // // Se conserva la referencia para el próximo
+          // // paso de vinculación. No guardar nombre/celular.
+          // try {
+          //   localStorage.setItem(
+          //     'recoleccion_alertas_registro_v1',
+
+          //     JSON.stringify({
+          //       id_suscripcion:
+          //         resultado.id_suscripcion,
+
+          //       clave_registro:
+          //         this.claveRegistro,
+          //     }),
+          //   );
+          // } catch {
+          //   // El registro del servidor ya fue confirmado.
+          //   this.mensaje +=
+          //     ' El navegador no pudo conservar ' +
+          //     'la referencia local del registro.';
+          // }
         },
 
         error: error => {
@@ -395,6 +384,24 @@ export class RegistroAlertasPageComponent
             this.obtenerMensajeError(error);
         },
       });
+  }
+
+  reiniciarRegistro(): void {
+    this.registrado = false;
+
+    this.claveRegistro = '';
+    this.firmaIntento = '';
+
+    this.mensaje = '';
+    this.errorMensaje = '';
+
+    this.form.enable({
+      emitEvent: false,
+    });
+
+    this.form.reset();
+
+    this.cdr.markForCheck();
   }
 
   // *********************************************************

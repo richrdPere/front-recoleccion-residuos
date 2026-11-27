@@ -342,7 +342,7 @@
       }
 
       <!-- EVIDENCIAS -->
-      <section class="rounded-xl border border-base-300 p-4">
+      <!-- <section class="rounded-xl border border-base-300 p-4">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 class="font-semibold">
             <i class="fa-solid fa-paperclip mr-2" aria-hidden="true"></i>
@@ -391,15 +391,18 @@
                   {{ evidencia.tipo_evidencia }}
                 </td>
 
-                <td>
-                  <span class="badge badge-sm" [ngClass]="
-                            evidencia.estado_evidencia === 'ACTIVA'
-                              ? 'badge-success'
-                              : 'badge-error'
-                          ">
-                    {{ evidencia.estado_evidencia }}
+                <td class="text-right">
+                  @if (evidencia.estado_evidencia === 'ACTIVA') {
+                  <recoleccion-evidencia-archivo [idRecoleccion]="idRecoleccion" [idEvidencia]="evidencia.id_evidencia"
+                    [nombre]="evidencia.nombre_original">
+                  </recoleccion-evidencia-archivo>
+                  } @else {
+                  <span class="text-xs text-base-content/60">
+                    Evidencia anulada
                   </span>
+                  }
                 </td>
+
 
                 <td class="text-right">
                   @if (evidencia.urlVisualizacion) {
@@ -424,10 +427,10 @@
             </tbody>
           </table>
         </div>
-      </section>
+      </section> -->
 
       <!-- FECHAS DEL REGISTRO -->
-      <dl class="grid grid-cols-1 gap-3 text-xs
+      <!-- <dl class="grid grid-cols-1 gap-3 text-xs
                    text-base-content/60 sm:grid-cols-2">
         <div>
           <dt>Creado</dt>
@@ -442,22 +445,27 @@
             {{ datos.updated_at | date:'dd/MM/yyyy HH:mm:ss' }}
           </dd>
         </div>
-      </dl>
+      </dl> -->
       }
     </div>
 
     <!-- PIE -->
-    <footer class="flex justify-end border-t border-base-300 pt-4">
-      <button type="button" class="btn" (click)="cerrarModal()">
+    <footer class="flex shrink-0 flex-col-reverse gap-3
+                 border-t border-base-300 px-5 py-4
+                 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+
+      <div class="flex items-center gap-2 text-xs text-base-content/50">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Consulte la información del punto de recolección.</span>
+      </div>
+
+      <button type="button" class="btn btn-accent min-w-28" (click)="cerrarModal()">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
         Cerrar
       </button>
     </footer>
   </section>
 
-  <div class="modal-backdrop" aria-hidden="true">
-    <button type="button" tabindex="-1" aria-label="Cerrar" (click)="cerrarModal()">
-      Cerrar
-    </button>
-  </div>
+
 </div>
 }

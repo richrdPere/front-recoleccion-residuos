@@ -178,7 +178,7 @@ const rangoFechasValidator: ValidatorFn = (
 @Component({
   selector: 'ruta-version-form',
   standalone: true,
-  imports: [CommonModule, UppercaseDirective, ReactiveFormsModule, MapaBaseComponent, TrazadoSelectorComponent],
+  imports: [CommonModule, UppercaseDirective, ReactiveFormsModule, MapaBaseComponent, ], // TrazadoSelectorComponent
   templateUrl: './ruta-version-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

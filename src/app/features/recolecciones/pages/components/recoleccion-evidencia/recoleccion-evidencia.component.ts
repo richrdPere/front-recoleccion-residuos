@@ -14,6 +14,9 @@ interface EvidenciaVista extends RecoleccionEvidenciaItem {
   urlVisualizacion: string | null;
 }
 
+// Componentes
+import { EvidenciaArchivoComponent } from '../evidencia-archivo/evidencia-archivo.component';
+
 @Component({
   selector: 'recoleccion-evidencia',
   standalone: true,
@@ -21,6 +24,8 @@ interface EvidenciaVista extends RecoleccionEvidenciaItem {
     CommonModule,
     DatePipe,
     FormsModule,
+
+    EvidenciaArchivoComponent
   ],
   templateUrl: './recoleccion-evidencia.component.html',
   styles: ``,

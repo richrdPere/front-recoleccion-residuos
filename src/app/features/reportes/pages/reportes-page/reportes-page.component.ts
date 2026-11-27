@@ -157,9 +157,9 @@ const ORIGENES_CIUDADANOS = [
     FormsModule,
     ReportesFiltrosComponent,
     ReportesTablaComponent,
-    ReportesResumenComponent,
+    // ReportesResumenComponent,
     ReportesExportacionComponent,
-    ReportesCantidadesComponent,
+    // ReportesCantidadesComponent,
   ],
   templateUrl: './reportes-page.component.html',
 })

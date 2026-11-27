@@ -1,0 +1,31 @@
+@if (cargando) {
+<span class="loading loading-spinner loading-sm" aria-label="Cargando archivo">
+</span>
+} @else if (error) {
+<div class="text-xs text-error">
+  <span>{{ error }}</span>
+
+  <button type="button" class="btn btn-xs btn-ghost" (click)="cargar()">
+    Reintentar
+  </button>
+</div>
+} @else if (url) {
+<div class="flex flex-col items-start gap-2">
+  @if (esImagen) {
+  <a [href]="url" target="_blank" rel="noopener noreferrer" aria-label="Abrir imagen">
+    <img [src]="url" [alt]="nombre || 'Evidencia de recolección'" class="h-16 w-24 rounded-lg border
+                     border-base-300 object-cover" />
+  </a>
+  }
+
+  <div class="flex gap-2">
+    <a [href]="url" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-ghost">
+      Abrir
+    </a>
+
+    <a [href]="url" [download]="nombre || 'evidencia'" class="btn btn-xs btn-outline">
+      Descargar
+    </a>
+  </div>
+</div>
+}

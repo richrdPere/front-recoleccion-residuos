@@ -9,6 +9,10 @@ import type { GeoJSONSource, Map as MapboxMap, Marker } from 'mapbox-gl';
 import type { Feature, LineString } from 'geojson';
 import { PublicAvailableLocation, PublicRoute } from '../../models/public-qr.model';
 
+// Utils
+import { crearMarcadorRecolector } from '../../../shared/utils/marcador-recolector';
+import { agregarFlechasRuta } from '../../../shared/utils/flechas-ruta';
+
 type MapboxAPI = typeof import('mapbox-gl').default;
 
 @Component({
@@ -122,8 +126,7 @@ export class PublicRouteMapComponent implements AfterViewInit, OnChanges, OnDest
       return;
     }
 
-    const geometria =
-      this.ruta?.geometria_geojson;
+    const geometria = this.ruta?.geometria_geojson;
 
     const datos: Feature<LineString> = {
       type: 'Feature',
@@ -132,14 +135,11 @@ export class PublicRouteMapComponent implements AfterViewInit, OnChanges, OnDest
       geometry: {
         type: 'LineString',
 
-        coordinates:
-          geometria?.coordinates ?? [],
+        coordinates: geometria?.coordinates ?? [],
       },
     };
 
-    const fuente = mapa.getSource(
-      'ruta-publica',
-    ) as GeoJSONSource | undefined;
+    const fuente = mapa.getSource('ruta-publica',) as GeoJSONSource | undefined;
 
     if (fuente) {
       fuente.setData(datos);
@@ -169,6 +169,8 @@ export class PublicRouteMapComponent implements AfterViewInit, OnChanges, OnDest
       });
     }
 
+    agregarFlechasRuta(mapa, 'ruta-publica-linea');
+
     mapa.setPaintProperty(
       'ruta-publica-linea',
       'line-color',
@@ -182,8 +184,12 @@ export class PublicRouteMapComponent implements AfterViewInit, OnChanges, OnDest
       ];
 
       if (!this.marcador) {
-        const elemento =
-          document.createElement('div');
+        // const elemento =
+        //   document.createElement('div');
+        const elemento = crearMarcadorRecolector(
+          document,
+          'Ubicación aproximada del recolector',
+        );
 
         elemento.textContent = '🚛';
         elemento.title =
@@ -198,6 +204,7 @@ export class PublicRouteMapComponent implements AfterViewInit, OnChanges, OnDest
 
         this.marcador = new api.Marker({
           element: elemento,
+          anchor: 'center',
         })
           .setLngLat(coordenadas)
           .addTo(mapa);

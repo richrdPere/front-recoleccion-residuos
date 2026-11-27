@@ -94,7 +94,7 @@ export const adminFeatureRoutes: Routes = [
           import('./mantenimientos/pages/components/mantenimiento-listado/mantenimiento-listado.component')
             .then(m => m.MantenimientoListadoComponent),
         data: {
-          roles: ['ADMIN', 'OPERADOR', 'GERENTE_SERENAZGO', 'SUPERVISOR_SERENAZGO']
+          roles: ['SUPER_ADMIN', 'ADMIN', 'OPERADOR', 'SUPERVISOR']
         }
       },
 
@@ -204,7 +204,7 @@ export const adminFeatureRoutes: Routes = [
           import('./rutas/pages/ruta-listado/ruta-listado.component')
             .then(m => m.RutaListadoComponent),
         data: {
-          roles: ['ADMIN', 'OPERADOR', 'GERENTE_SERENAZGO', 'SUPERVISOR_SERENAZGO']
+          roles: ['ADMIN', 'OPERADOR', 'SUPERVISOR']
         }
       },
 
