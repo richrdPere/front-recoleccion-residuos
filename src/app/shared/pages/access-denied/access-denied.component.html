@@ -41,20 +41,20 @@
         </span>
       </div>
 
-      <div class="card-actions justify-center mt-7 flex-wrap">
-
-        <button type="button" class="btn btn-outline" (click)="volver()">
-          Volver
+      <div class="card-actions mt-7 flex-wrap justify-center">
+        <button type="button" class="btn btn-primary" [disabled]="cerrandoSesion" (click)="irAlInicio()">
+          Ir a mi inicio
         </button>
 
-        <button type="button" class="btn btn-primary" (click)="irAlInicio()">
-          Ir al panel principal
-        </button>
+        <button type="button" class="btn btn-outline" [disabled]="cerrandoSesion" (click)="cerrarSesion()">
 
-        <button type="button" class="btn btn-ghost text-error" (click)="cerrarSesion()">
-          Cerrar sesión
-        </button>
+          @if (cerrandoSesion) {
+          <span class="loading loading-spinner loading-sm" aria-hidden="true">
+          </span>
+          }
 
+          {{ cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+        </button>
       </div>
 
     </div>

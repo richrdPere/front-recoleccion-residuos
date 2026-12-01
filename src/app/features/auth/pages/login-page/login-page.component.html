@@ -75,13 +75,8 @@
 
     <div>
       <label for="login-username" class="mb-2 block text-sm font-semibold">
-
         Usuario o documento
-
-        <span class="text-error" aria-hidden="true">
-
-          *
-        </span>
+        <span class="text-error" aria-hidden="true"> * </span>
       </label>
 
       <div class="relative">
@@ -96,19 +91,13 @@
           class="input input-bordered
                  w-full pl-11 pr-4
                  transition-colors
-                 focus:input-primary" [class.input-error]="
-            formLogin.get('username')?.invalid
-            && formLogin.get('username')?.touched
-          " [attr.aria-invalid]="
-            formLogin.get('username')?.invalid
-            && formLogin.get('username')?.touched
-          " aria-describedby="username-error" placeholder="Ingresa tu usuario o DNI" />
+                 focus:input-primary"
+          [class.input-error]="formLogin.get('username')?.invalid && formLogin.get('username')?.touched"
+          [attr.aria-invalid]="formLogin.get('username')?.invalid && formLogin.get('username')?.touched"
+          aria-describedby="username-error" placeholder="Ingresa tu usuario o DNI" appUppercase/>
       </div>
 
-      @if (
-      formLogin.get('username')?.hasError('required')
-      && formLogin.get('username')?.touched
-      ) {
+      @if ( formLogin.get('username')?.hasError('required') && formLogin.get('username')?.touched ) {
       <p id="username-error" class="mt-1.5 flex items-center
                  gap-1.5 text-xs text-error">
 

@@ -23,8 +23,7 @@
           <div class="flex h-12 w-12 shrink-0 items-center
                   justify-center rounded-2xl
                   bg-primary/10 text-primary">
-            <i class="fa-solid text-lg" [ngClass]="modoEdicion ? 'fa-pen-to-square' : 'fa-truck'"
-              aria-hidden="true"></i>
+            <i class="fa-solid text-lg" [ngClass]="modoEdicion ? 'fa-pen-to-square' : 'fa-user'" aria-hidden="true"></i>
           </div>
 
           <div class="min-w-0">
@@ -61,127 +60,105 @@
             <!-- ================================================= -->
             <!-- DATOS DE ACCESO AUTOMÁTICOS -->
             <!-- ================================================= -->
-            <!-- <div class="space-y-3">
-              <h3 class="flex items-center gap-2 text-lg font-semibold">
-                <i class="fa-solid fa-user-lock text-primary" aria-hidden="true"></i>
 
-                Datos de acceso
-              </h3>
+            <div class="space-y-4">
+              <div>
+                <h3 class="flex items-center gap-2 text-lg font-semibold">
+                  <i class="fa-solid fa-user-lock text-primary" aria-hidden="true">
+                  </i>
 
-              <p class="text-sm text-base-content/60">
-                El nombre de usuario se obtiene del número de documento.
-                El correo de acceso corresponde al correo de contacto.
-              </p>
+                  Datos de acceso
+                </h3>
 
-              <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <p class="mt-2 text-sm leading-6 text-base-content/60">
+                  Define un nombre de usuario independiente del documento.
+                  El correo de contacto también se utilizará para iniciar sesión.
+                </p>
+              </div>
 
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 
+                <!-- USUARIO -->
                 <div class="form-control">
                   <label class="label" for="usuario-username">
                     <span class="label-text">
                       Nombre de usuario
-                    </span>
-
-                    <span class="label-text-alt text-base-content/55">
-                      Automático
+                      <span class="font-bold text-error">*</span>
                     </span>
                   </label>
 
-                  <input id="usuario-username" type="text" formControlName="username"
-                    placeholder="Se obtiene del documento" autocomplete="off" readonly
-                    class="input input-bordered border-2 w-full bg-base-200 placeholder-gray-400 transition-colors duration-200"
+                  <input id="usuario-username" type="text" formControlName="username" placeholder="Ej. SGGIRS"
+                    class="input input-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
+                    autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="50" required
                     [class.input-success]="campoCompleto('username')" [class.input-error]="campoInvalido('username')"
                     [attr.aria-invalid]="campoInvalido('username')"
-                    [attr.aria-describedby]="campoInvalido('username') ? 'usuario-username-error' : null" />
+                    aria-describedby="usuario-username-ayuda usuario-username-error" appUppercase />
+
+                  <!-- <p id="usuario-username-ayuda" class="mt-2 text-xs leading-5 text-base-content/60">
+                    Puedes utilizar letras, números, puntos, guiones y
+                    guiones bajos. Máximo 50 caracteres.
+                    Se guardará en minúsculas.
+                  </p> -->
 
                   @if (campoInvalido('username')) {
-                  <p id="usuario-username-error" class="mt-1 text-sm text-red-500">
+                  <p id="usuario-username-error" class="mt-1 text-sm text-error">
                     {{ obtenerError('username') }}
                   </p>
                   }
                 </div>
 
-
-                <div class="form-control">
-                  <label class="label" for="usuario-email-contacto">
-                    <span class="label-text flex items-center gap-1">
-                      Correo de contacto
-                      <span class="font-bold text-red-500">*</span>
-                    </span>
-                  </label>
-
-                  <input id="usuario-email-contacto" type="email" formControlName="email_contacto"
-                    placeholder="Ej. contacto@example.com" autocomplete="off" autocapitalize="none" spellcheck="false"
-                    maxlength="150" required
-                    class="input input-bordered border-2 w-full placeholder-gray-400 transition-colors duration-200"
-                    [class.input-success]="campoCompleto('email_contacto')"
-                    [class.input-error]="campoInvalido('email_contacto')"
-                    [attr.aria-invalid]="campoInvalido('email_contacto')"
-                    [attr.aria-describedby]="campoInvalido('email_contacto') ? 'usuario-email-contacto-error' : 'usuario-email-contacto-ayuda'"
-                    (blur)="normalizarCampo('email_contacto')" />
-
-                  <p id="usuario-email-contacto-ayuda" class="mt-1 text-xs text-base-content/55">
-                    Este correo también se utilizará para iniciar sesión.
-                  </p>
-
-                  @if (campoInvalido('email_contacto')) {
-                  <p id="usuario-email-contacto-error" class="mt-1 text-sm text-red-500">
-                    {{ obtenerError('email_contacto') }}
-                  </p>
-                  }
-                </div>
-
-
+                <!-- CONTRASEÑA: SOLAMENTE AL CREAR -->
                 @if (!modoEdicion) {
                 <div class="form-control">
                   <label class="label" for="usuario-password">
                     <span class="label-text">
                       Contraseña inicial
-                    </span>
-
-                    <span class="label-text-alt text-base-content/55">
-                      Automática
+                      <span class="font-bold text-error">*</span>
                     </span>
                   </label>
 
                   <div class="relative">
                     <input id="usuario-password" [type]="mostrarPassword ? 'text' : 'password'"
-                      formControlName="password" placeholder="Se obtiene del documento" autocomplete="new-password"
-                      readonly
-                      class="input input-bordered border-2 w-full bg-base-200 pr-12 placeholder-gray-400 transition-colors duration-200"
+                      formControlName="password" placeholder="Escribe la contraseña inicial" autocomplete="new-password"
+                      autocapitalize="none" spellcheck="false" required
+                       class="input input-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
                       [class.input-success]="campoCompleto('password')" [class.input-error]="campoInvalido('password')"
                       [attr.aria-invalid]="campoInvalido('password')"
-                      [attr.aria-describedby]="campoInvalido('password') ? 'usuario-password-error' : 'usuario-password-ayuda'" />
+                      aria-describedby="usuario-password-ayuda usuario-password-error" />
 
                     <button type="button"
-                      class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-base-content/60 hover:bg-base-300"
+                      class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-base-content/60 hover:bg-base-200"
+                      [disabled]="isLoading"
                       [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
                       [attr.aria-pressed]="mostrarPassword" aria-controls="usuario-password"
                       (click)="toggleMostrarPassword()">
-                      <i class="fa-solid" [ngClass]="mostrarPassword ? 'fa-eye-slash' : 'fa-eye'"
-                        aria-hidden="true"></i>
+
+                      <i class="fa-solid" [ngClass]="mostrarPassword ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true">
+                      </i>
                     </button>
                   </div>
 
-                  <p id="usuario-password-ayuda" class="mt-1 text-xs text-base-content/55">
-                    La contraseña inicial será el número de DNI.
-                  </p>
+                  <!-- <p id="usuario-password-ayuda" class="mt-2 text-xs leading-5 text-base-content/60">
+                    Mínimo 8 caracteres y máximo 72 bytes.
+                    Distingue mayúsculas y minúsculas.
+                  </p> -->
 
                   @if (campoInvalido('password')) {
-                  <p id="usuario-password-error" class="mt-1 text-sm text-red-500">
+                  <p id="usuario-password-error" class="mt-1 text-sm text-error">
                     {{ obtenerError('password') }}
                   </p>
                   }
                 </div>
                 }
+
               </div>
 
               @if (modoEdicion) {
-              <p class="text-xs text-base-content/60">
-                La contraseña actual se conserva al actualizar.
+              <p class="text-sm text-base-content/60">
+                La contraseña actual se conserva al actualizar los datos.
               </p>
               }
-            </div> -->
+            </div>
 
             <!-- ================================================= -->
             <!-- INFORMACIÓN PERSONAL -->
@@ -209,8 +186,7 @@
                   <input id="usuario-nombres" type="text" formControlName="nombres" placeholder="Ingrese los nombres"
                     maxlength="100"
                     class="input input-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
-                    [class.input-success]="campoCompleto('nombres')"
-                    [class.input-error]="campoInvalido('nombres')"
+                    [class.input-success]="campoCompleto('nombres')" [class.input-error]="campoInvalido('nombres')"
                     [attr.aria-invalid]="campoInvalido('nombres')"
                     [attr.aria-describedby]="campoInvalido('nombres') ? 'usuario-nombres-error' : null"
                     (blur)="normalizarCampo('nombres', true)" appUppercase />
@@ -405,8 +381,7 @@
                   <input id="usuario-direccion" type="text" formControlName="direccion" maxlength="255"
                     placeholder="Ingrese la dirección del usuario"
                     class="input input-bordered border-2 w-full rounded-lg placeholder-gray-400 transition-colors duration-200"
-                    [class.input-success]="campoCompleto('direccion')"
-                    [class.input-error]="campoInvalido('direccion')"
+                    [class.input-success]="campoCompleto('direccion')" [class.input-error]="campoInvalido('direccion')"
                     [attr.aria-invalid]="campoInvalido('direccion')"
                     [attr.aria-describedby]="campoInvalido('direccion') ? 'usuario-direccion-error' : null"
                     (blur)="normalizarCampo('direccion', true)" appUppercase />
@@ -431,8 +406,7 @@
 
                   <select id="usuario-genero" formControlName="genero"
                     class="select select-bordered border-2 w-full rounded-lg transition-colors duration-200"
-                    [class.select-success]="campoCompleto('genero')"
-                    [class.select-error]="campoInvalido('genero')"
+                    [class.select-success]="campoCompleto('genero')" [class.select-error]="campoInvalido('genero')"
                     [attr.aria-invalid]="campoInvalido('genero')"
                     [attr.aria-describedby]="campoInvalido('genero') ? 'usuario-genero-error' : null">
 

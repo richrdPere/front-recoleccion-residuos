@@ -12,6 +12,9 @@ import { AuthRole, AuthUser } from '../../features/auth/models';
 // Components
 import { NotificacionesCampanaComponent } from '../../features/notificaciones/components/notificaciones-campana/notificaciones-campana.component';
 
+// Core
+import { puedeVerModuloAdmin } from '../../core/auth/admin-access';
+
 // =========================================================
 // INTERFACES
 // =========================================================
@@ -433,33 +436,39 @@ export class AdminLayoutComponent {
    * El SUPER_ADMIN puede visualizar todas las opciones.
    */
   readonly navigationGroups = computed<AdminNavGroup[]>(() => {
-    const currentRoles = new Set(this.userRoles());
-    const isSuperAdmin = currentRoles.has('SUPER_ADMIN');
+    // const currentRoles = new Set(this.userRoles());
+    // const isSuperAdmin = currentRoles.has('SUPER_ADMIN');
 
     return this.allNavigationGroups.map((group) => {
-      const items = group.items.filter(
-        (item) => {
-          if (isSuperAdmin) {
-            return true;
-          }
-
-          if (
-            !item.roles ||
-            item.roles.length === 0
-          ) {
-            return true;
-          }
-
-          return item.roles.some(
-            (allowedRole) =>
-              currentRoles.has(
-                this.normalizeRole(
-                  allowedRole,
-                ),
-              ),
-          );
-        },
+      const items = group.items.filter(item =>
+        puedeVerModuloAdmin(
+          this.userRoles(),
+          item.route,
+        ),
       );
+      // const items = group.items.filter(
+      //   (item) => {
+      //     if (isSuperAdmin) {
+      //       return true;
+      //     }
+
+      //     if (
+      //       !item.roles ||
+      //       item.roles.length === 0
+      //     ) {
+      //       return true;
+      //     }
+
+      //     return item.roles.some(
+      //       (allowedRole) =>
+      //         currentRoles.has(
+      //           this.normalizeRole(
+      //             allowedRole,
+      //           ),
+      //         ),
+      //     );
+      //   },
+      // );
 
       return {
         ...group,

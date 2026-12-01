@@ -2,6 +2,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import * as QRCode from 'qrcode';
+
 @Component({
   selector: 'app-inicio-publico-page',
   standalone: true,
@@ -11,74 +13,59 @@ import { RouterLink } from '@angular/router';
 })
 export class InicioPublicoPageComponent implements OnInit {
 
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly apkUrl =
+    'https://municalca.gob.pe/style/app-release.apk';
 
-  readonly apkUrl = 'http://municalca.gob.pe/style/app-release.apk';
-
-  qrApkDataUrl: string | null = null;
-
+  qrApkDataUrl = '';
   generandoQr = false;
   errorQr = '';
 
-  ngOnInit(): void {
-    if (this.navegador) {
-      void this.generarQrApk();
-    }
-  }
+  private readonly qrChangeDetector = inject(ChangeDetectorRef);
+  private readonly qrDestroyRef = inject(DestroyRef);
 
   async generarQrApk(): Promise<void> {
-    if (
-      !this.navegador ||
-      this.generandoQr ||
-      this.destroyRef.destroyed
-    ) {
-      return;
-    }
+    if (this.generandoQr) return;
 
     this.generandoQr = true;
     this.errorQr = '';
+    this.qrApkDataUrl = '';
 
-    this.cdr.markForCheck();
+    this.qrChangeDetector.markForCheck();
 
     try {
-      const QRCode = await import('qrcode');
-
-      const imagen = await QRCode.toDataURL(
-        this.apkUrl,
-        {
-          errorCorrectionLevel: 'M',
-
-          width: 320,
-
-          // Mantener el margen blanco para facilitar la lectura.
-          margin: 4,
-
-          color: {
-            dark: '#000000',
-            light: '#ffffff',
-          },
+      const imagen = await QRCode.toDataURL(this.apkUrl, {
+        type: 'image/png',
+        width: 320,
+        margin: 4,
+        errorCorrectionLevel: 'M',
+        color: {
+          dark: '#0f172aff',
+          light: '#ffffffff',
         },
-      );
+      });
 
-      if (!this.destroyRef.destroyed) {
-        this.qrApkDataUrl = imagen;
-      }
-    } catch {
-      if (!this.destroyRef.destroyed) {
-        this.errorQr =
-          'No se pudo generar el código QR. ' +
-          'Puedes utilizar el botón de descarga.';
-      }
+      if (this.qrDestroyRef.destroyed) return;
+
+      this.qrApkDataUrl = imagen;
+    } catch (error) {
+      if (this.qrDestroyRef.destroyed) return;
+
+      this.errorQr =
+        'No se pudo generar el código QR. Usa el botón de descarga.';
+
+      console.error('[inicio-publico:qr-apk]', error);
     } finally {
-      if (!this.destroyRef.destroyed) {
+      if (!this.qrDestroyRef.destroyed) {
         this.generandoQr = false;
-
-        this.cdr.markForCheck();
+        this.qrChangeDetector.markForCheck();
       }
     }
   }
+
+  ngOnInit(): void {
+    void this.generarQrApk();
+  }
+
 
   // ACCESOS
   readonly accesos = [

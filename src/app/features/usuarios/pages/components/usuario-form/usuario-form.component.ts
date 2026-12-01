@@ -104,11 +104,15 @@ const fechaValida: ValidatorFn = (control) => {
 const passwordValida: ValidatorFn = (control) => {
   const value = control.value;
 
+  // El campo obligatorio lo controla Validators.required.
   if (value === null || value === undefined || value === '') {
     return null;
   }
 
-  if (typeof value !== 'string') {
+  if (
+    typeof value !== 'string' ||
+    value.trim().length === 0
+  ) {
     return { passwordInvalida: true };
   }
 
@@ -116,11 +120,34 @@ const passwordValida: ValidatorFn = (control) => {
     return { passwordCorta: true };
   }
 
-  // bcrypt admite como máximo 72 bytes.
-  return new TextEncoder().encode(value).length <= 72
-    ? null
-    : { passwordLarga: true };
+  // Validar sin modificar la contraseña escrita.
+  if (new TextEncoder().encode(value).length > 72) {
+    return { passwordLarga: true };
+  }
+
+  return null;
 };
+
+// const passwordValida: ValidatorFn = (control) => {
+//   const value = control.value;
+
+//   if (value === null || value === undefined || value === '') {
+//     return null;
+//   }
+
+//   if (typeof value !== 'string') {
+//     return { passwordInvalida: true };
+//   }
+
+//   if (value.length < 8) {
+//     return { passwordCorta: true };
+//   }
+
+//   // bcrypt admite como máximo 72 bytes.
+//   return new TextEncoder().encode(value).length <= 72
+//     ? null
+//     : { passwordLarga: true };
+// };
 
 // ============================================================
 // CATÁLOGO DE ROLES PARA EL SELECT O CHECKBOXES
@@ -369,36 +396,56 @@ export class UsuarioFormComponent implements OnChanges {
   }
 
   private sincronizarDatosAcceso(): void {
-    const form = this.formUsuario.getRawValue();
-
-    // Conservar como texto para no perder ceros iniciales.
-    const numeroDocumento = String(
-      form.numero_documento ?? '',
-    ).trim();
-
     const correoContacto = String(
-      form.email_contacto ?? '',
+      this.formUsuario.get('email_contacto')?.value ?? '',
     ).trim().toLowerCase();
 
-    const cambios: {
-      username: string;
-      email_acceso: string;
-      password?: string;
-    } = {
-      username: numeroDocumento,
-      email_acceso: correoContacto,
-    };
+    const correoAcceso =
+      this.formUsuario.get('email_acceso');
 
-    // La contraseña automática se asigna únicamente al crear.
-    if (!this.modoEdicion) {
-      cambios.password = numeroDocumento;
+    // Conservar la relación existente entre correo de contacto
+    // y correo de acceso.
+    if (correoAcceso?.value !== correoContacto) {
+      correoAcceso?.setValue(
+        correoContacto,
+        { emitEvent: false },
+      );
     }
 
-    this.formUsuario.patchValue(
-      cambios,
-      { emitEvent: false },
-    );
+    // El usuario y la contraseña se escriben manualmente.
+    // No se modifican al cambiar el documento.
   }
+  // private sincronizarDatosAcceso(): void {
+  //   const form = this.formUsuario.getRawValue();
+
+  //   // Conservar como texto para no perder ceros iniciales.
+  //   const numeroDocumento = String(
+  //     form.numero_documento ?? '',
+  //   ).trim();
+
+  //   const correoContacto = String(
+  //     form.email_contacto ?? '',
+  //   ).trim().toLowerCase();
+
+  //   const cambios: {
+  //     username: string;
+  //     email_acceso: string;
+  //     password?: string;
+  //   } = {
+  //     username: numeroDocumento,
+  //     email_acceso: correoContacto,
+  //   };
+
+  //   // La contraseña automática se asigna únicamente al crear.
+  //   if (!this.modoEdicion) {
+  //     cambios.password = numeroDocumento;
+  //   }
+
+  //   this.formUsuario.patchValue(
+  //     cambios,
+  //     { emitEvent: false },
+  //   );
+  // }
 
   // ============================================================
   // CREAR / ACTUALIZAR
@@ -691,6 +738,10 @@ export class UsuarioFormComponent implements OnChanges {
 
     if (control.hasError('passwordLarga')) {
       return 'La contraseña no puede superar los 72 bytes.';
+    }
+
+    if (control.hasError('passwordInvalida')) {
+      return 'Ingresa una contraseña válida; no puede contener solo espacios.';
     }
 
     return 'Revisa el valor ingresado.';

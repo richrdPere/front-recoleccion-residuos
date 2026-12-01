@@ -4,6 +4,9 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
+// Directives
+import { UppercaseDirective } from 'src/app/shared/directives/uppercase.directive';
+
 // Izitoast
 import iziToast from 'izitoast';
 
@@ -12,11 +15,15 @@ import { AuthService } from '../../services/auth.service';
 import { AuthRole, LoginRequest } from '../../models';
 import { AuthStorageService } from '../../../../core/auth/auth-storage.service';
 
+// Core
+import { inicioSegunRoles } from 'src/app/core/auth/admin-access';
+
 @Component({
   selector: 'app-login-page',
   imports: [
     ReactiveFormsModule,
     CommonModule,
+    UppercaseDirective,
   ],
   templateUrl: './login-page.component.html',
   styles: ``,
@@ -44,7 +51,13 @@ export class LoginPageComponent implements OnInit {
     this.initLoginForm();
 
     if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/admin']);
+      // this.router.navigate(['/admin']);
+      void this.router.navigateByUrl(
+        inicioSegunRoles(
+          this.authService.getCurrentRoles(),
+        ),
+        { replaceUrl: true },
+      );
     }
   }
 
@@ -202,82 +215,89 @@ export class LoginPageComponent implements OnInit {
   // =========================================================
   // REDIRECCIÓN SEGÚN ROLES
   // =========================================================
-
-  private redirectByRole(roles: readonly AuthRole[]): void {
-    /*
-     * Extraer y normalizar los nombres de los roles.
-     */
-    const roleNames = new Set(
-      roles.map((role) => {
-        return role.nombre
-          .trim()
-          .toUpperCase();
-      }),
-    );
-
-    /*
-     * SUPER_ADMIN y ADMIN ingresan al dashboard.
-     */
-    if (roleNames.has('SUPER_ADMIN') || roleNames.has('ADMIN')) {
-
-      void this.router.navigateByUrl(
-        '/admin/dashboard',
-      );
-
-      return;
-    }
-
-    /*
-     * SUPERVISOR ingresa al monitoreo operativo.
-     */
-    if (roleNames.has('SUPERVISOR')) {
-      void this.router.navigateByUrl(
-        '/monitoreo',
-      );
-
-      return;
-    }
-
-    /*
-     * OPERADOR ingresa al monitoreo diario.
-     */
-    if (roleNames.has('OPERADOR')) {
-      void this.router.navigateByUrl(
-        '/monitoreo',
-      );
-
-      return;
-    }
-
-    /*
-     * CONDUCTOR y RECOLECTOR utilizarán principalmente
-     * la aplicación móvil. Si ingresan a la web, se
-     * muestra acceso denegado.
-     */
-    if (roleNames.has('CONDUCTOR') || roleNames.has('RECOLECTOR')) {
-      void this.router.navigateByUrl(
-        '/acceso-denegado',
-      );
-
-      return;
-    }
-
-    /*
-     * El ciudadano regresa a la plataforma pública.
-     */
-    if (roleNames.has('CIUDADANO')) {
-      void this.router.navigateByUrl(
-        '/publico',
-      );
-
-      return;
-    }
-
-    /*
-     * Usuario sin un rol reconocido.
-     */
+  private redirectByRole(
+    roles: readonly AuthRole[],
+  ): void {
     void this.router.navigateByUrl(
-      '/acceso-denegado',
+      inicioSegunRoles(roles),
+      { replaceUrl: true },
     );
   }
+  // private redirectByRole(roles: readonly AuthRole[]): void {
+  //   /*
+  //    * Extraer y normalizar los nombres de los roles.
+  //    */
+  //   const roleNames = new Set(
+  //     roles.map((role) => {
+  //       return role.nombre
+  //         .trim()
+  //         .toUpperCase();
+  //     }),
+  //   );
+
+  //   /*
+  //    * SUPER_ADMIN y ADMIN ingresan al dashboard.
+  //    */
+  //   if (roleNames.has('SUPER_ADMIN') || roleNames.has('ADMIN')) {
+
+  //     void this.router.navigateByUrl(
+  //       '/admin/dashboard',
+  //     );
+
+  //     return;
+  //   }
+
+  //   /*
+  //    * SUPERVISOR ingresa al monitoreo operativo.
+  //    */
+  //   if (roleNames.has('SUPERVISOR')) {
+  //     void this.router.navigateByUrl(
+  //       '/monitoreo',
+  //     );
+
+  //     return;
+  //   }
+
+  //   /*
+  //    * OPERADOR ingresa al monitoreo diario.
+  //    */
+  //   if (roleNames.has('OPERADOR')) {
+  //     void this.router.navigateByUrl(
+  //       '/monitoreo',
+  //     );
+
+  //     return;
+  //   }
+
+  //   /*
+  //    * CONDUCTOR y RECOLECTOR utilizarán principalmente
+  //    * la aplicación móvil. Si ingresan a la web, se
+  //    * muestra acceso denegado.
+  //    */
+  //   if (roleNames.has('CONDUCTOR') || roleNames.has('RECOLECTOR')) {
+  //     void this.router.navigateByUrl(
+  //       '/acceso-denegado',
+  //     );
+
+  //     return;
+  //   }
+
+  //   /*
+  //    * El ciudadano regresa a la plataforma pública.
+  //    */
+  //   if (roleNames.has('CIUDADANO')) {
+  //     void this.router.navigateByUrl(
+  //       '/publico',
+  //     );
+
+  //     return;
+  //   }
+
+  //   /*
+  //    * Usuario sin un rol reconocido.
+  //    */
+  //   void this.router.navigateByUrl(
+  //     '/acceso-denegado',
+  //   );
+  // }
 }

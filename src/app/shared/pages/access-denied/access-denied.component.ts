@@ -1,34 +1,81 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, finalize, of, timeout } from 'rxjs';
 
-// Service
+// Services
 import { AuthService } from '../../../features/auth/services/auth.service';
+
+// Core
+import { inicioSegunRoles } from '../../../core/auth/admin-access';
 
 @Component({
   selector: 'app-access-denied',
-  imports: [
-    CommonModule,
-  ],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './access-denied.component.html',
   styles: ``,
 })
 export class AccessDeniedComponent {
+  cerrandoSesion = false;
+
   constructor(
-    private router: Router,
-    private authService: AuthService
+    private readonly router: Router,
+    private readonly authService: AuthService,
+    private readonly cdr: ChangeDetectorRef,
   ) { }
 
   volver(): void {
-    window.history.back();
+    // Evitar regresar a la misma ruta que produjo el 403.
+    this.irAlInicio();
   }
 
   irAlInicio(): void {
-    this.router.navigate(['/admin']);
+    if (this.cerrandoSesion) return;
+
+    const destino = this.authService.getCurrentUser()
+      ? inicioSegunRoles(
+        this.authService.getCurrentRoles(),
+      )
+      : '/auth/login';
+
+    void this.router.navigateByUrl(
+      destino,
+      { replaceUrl: true },
+    );
   }
 
   cerrarSesion(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    if (this.cerrandoSesion) return;
+
+    this.cerrandoSesion = true;
+    this.cdr.markForCheck();
+
+    this.authService.logout()
+      .pipe(
+        // Evitar una espera indefinida si falla la conexión.
+        timeout({ first: 8000 }),
+
+        catchError(() => of(null)),
+
+        finalize(() => {
+          // Garantizar la limpieza antes de abrir el login.
+          if (
+            this.authService.getCurrentUser() ||
+            this.authService.getAccessToken()
+          ) {
+            this.authService.closeLocalSession();
+          }
+
+          this.cerrandoSesion = false;
+          this.cdr.markForCheck();
+
+          void this.router.navigateByUrl(
+            '/auth/login',
+            { replaceUrl: true },
+          );
+        }),
+      )
+      .subscribe();
   }
 }
