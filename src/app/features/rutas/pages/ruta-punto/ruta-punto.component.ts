@@ -133,7 +133,21 @@ export class RutaPuntoComponent implements OnChanges, OnDestroy {
       return;
     }
 
+    if (tipo !== 'INICIO' && !this.tieneInicio) {
+      void Swal.fire({
+        icon: 'info',
+        title: 'Primero asigna el inicio',
+        text:
+          'Registra el punto de inicio antes de agregar '
+          + 'el final u otros puntos.',
+      });
+
+      return;
+    }
+
+    // Existente.
     const existente = this.puntos.find(p => p.tipo_punto === tipo);
+
     if ((tipo === 'INICIO' || tipo === 'FINAL') && existente) {
       this.abrirEditarPunto(existente);
       return;
@@ -531,5 +545,37 @@ export class RutaPuntoComponent implements OnChanges, OnDestroy {
     return typeof mensaje === 'string' && mensaje.trim()
       ? mensaje
       : fallback;
+  }
+
+  get tieneInicio(): boolean {
+    return this.puntos.some(
+      (punto) =>
+        punto.tipo_punto === 'INICIO' &&
+        !punto.deleted_at,
+    );
+  }
+
+  get tieneFinal(): boolean {
+    return this.puntos.some(
+      (punto) =>
+        punto.tipo_punto === 'FINAL' &&
+        !punto.deleted_at,
+    );
+  }
+
+  get puedeAsignarInicio(): boolean {
+    return (
+      this.idRutaVersion !== null &&
+      !this.isSaving &&
+      !this.tieneInicio
+    );
+  }
+
+  get puedeAgregarOtrosPuntos(): boolean {
+    return (
+      this.idRutaVersion !== null &&
+      !this.isSaving &&
+      this.tieneInicio
+    );
   }
 }

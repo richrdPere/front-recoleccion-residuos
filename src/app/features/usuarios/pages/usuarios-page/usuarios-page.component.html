@@ -384,10 +384,7 @@
             <!-- Roles y estado de sus asignaciones -->
             <td>
               <div class="flex max-w-64 flex-wrap gap-1.5">
-                @for (
-                rol of getRolesAsignados(usuario);
-                track rol.id_usuario_rol
-                ) {
+                @for ( rol of getRolesAsignados(usuario); track rol.id_usuario_rol ) {
                 <span class="badge badge-soft badge-sm font-semibold" [class.badge-primary]="rol.estado"
                   [class.badge-neutral]="!rol.estado" [class.opacity-50]="!rol.estado"
                   [title]="rol.descripcion || rol.nombre">

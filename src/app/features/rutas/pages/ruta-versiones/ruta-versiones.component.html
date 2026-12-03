@@ -232,7 +232,7 @@
                     </div>
                   </td>
 
-                  <!-- Version -->
+                  <!-- VERSIÓN -->
                   <th scope="row">
                     <div class="flex items-center gap-3">
                       <div
@@ -241,14 +241,20 @@
                       </div>
 
                       <span class="font-semibold">
-                        Versión ID: {{ version.id_ruta_version }}
+                        Versión {{ version.numero_version }}
                       </span>
                     </div>
                   </th>
 
-                  <!-- Vigencia -->
-                  <td class="text-center font-semibold tabular-nums">
-                    {{ version.vigente ? 'Vigente' : 'No vigente' }}
+                  <!-- VIGENCIA -->
+                  <td class="text-center">
+                    <span class="badge badge-soft whitespace-nowrap" [class.badge-success]="version.vigente"
+                      [class.badge-neutral]="!version.vigente">
+                      <i class="fa-solid" [class.fa-circle-check]="version.vigente"
+                        [class.fa-circle-minus]="!version.vigente" aria-hidden="true"></i>
+
+                      {{ version.vigente ? 'Vigente' : 'No vigente' }}
+                    </span>
                   </td>
 
                   <!-- Puntos registrados -->

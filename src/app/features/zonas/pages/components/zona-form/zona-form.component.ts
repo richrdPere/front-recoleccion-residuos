@@ -440,8 +440,7 @@ export class ZonaFormComponent implements OnChanges {
     const esEdicion = this.modoEdicion;
     const idZona = this.zonaSeleccionada?.id_zona;
 
-    if (
-      esEdicion &&
+    if (esEdicion &&
       (
         typeof idZona !== 'number' ||
         !Number.isSafeInteger(idZona) ||
@@ -533,16 +532,28 @@ export class ZonaFormComponent implements OnChanges {
           });
         },
 
-        error: (error: unknown) => {
-          void Swal.fire({
-            icon: 'error',
-            title: esEdicion
-              ? 'Error al actualizar zona'
-              : 'Error al registrar zona',
-            text: this.obtenerMensajeError(error),
-          });
+        error: (err) => {
+
+          const mensaje = err?.error?.message ?? err?.message;
+
+          this.mostrarError(
+            esEdicion,
+            typeof mensaje === 'string' && mensaje.trim()
+              ? mensaje
+              : 'No se pudo guardar la ruta. Intenta nuevamente.',
+          );
         },
       });
+  }
+
+  private mostrarError(esEdicion: boolean, mensaje: string): void {
+    void Swal.fire({
+      icon: 'error',
+      title: esEdicion
+        ? 'Error al actualizar ruta'
+        : 'Error al registrar ruta',
+      text: mensaje,
+    });
   }
 
   // ============================================================
@@ -688,30 +699,6 @@ export class ZonaFormComponent implements OnChanges {
           ),
       ),
     };
-  }
-
-  private obtenerMensajeError(error: unknown): string {
-    if (typeof error === 'string' && error.trim()) {
-      return error;
-    }
-
-    const err = error as {
-      error?: { message?: unknown } | string;
-      message?: unknown;
-    } | null;
-
-    const mensajeBackend =
-      typeof err?.error === 'string'
-        ? err.error
-        : err?.error?.message;
-
-    const mensaje = mensajeBackend ?? err?.message;
-
-    return typeof mensaje === 'string' &&
-      mensaje.trim() &&
-      !mensaje.trim().startsWith('<')
-      ? mensaje
-      : 'No se pudo guardar la zona. Intenta nuevamente.';
   }
 
   mostrarErrorMapa(mensaje: string): void {

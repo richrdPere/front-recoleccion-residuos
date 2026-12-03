@@ -8,10 +8,13 @@ import { ProgramacionesService } from 'src/app/features/programaciones/services/
 // Interface
 import { ProgramacionDetalleData } from '../../../interfaces/programaciones/get-programacion-by-id.interface';
 
+// Componentes
+import { MapaBaseComponent, PuntoOperativoMapa } from 'src/app/shared/components/mapa-base/mapa-base.component';
+
 @Component({
   selector: 'programaciones-view',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MapaBaseComponent],
   templateUrl: './programaciones-view.component.html',
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +50,124 @@ export class ProgramacionesViewComponent implements OnChanges, OnDestroy {
   ) { }
 
   // ============================================================
+  // MAPA
+  // ============================================================
+  coordenadasRutaMapa: [number, number][] = [];
+  puntosRutaMapa: PuntoOperativoMapa[] = [];
+  errorMapa: string | null = null;
+
+  get cantidadPuntosRecoleccion(): number {
+    return this.puntosRutaMapa.filter(
+      punto => punto.tipo_punto === 'RECOLECCION',
+    ).length;
+  }
+
+  private prepararMapa(): void {
+    this.coordenadasRutaMapa = [];
+    this.puntosRutaMapa = [];
+    this.errorMapa = null;
+
+    const version = this.programacion?.version_ruta;
+    if (!version) return;
+
+    const geometria = version.geometria_geojson;
+
+    if (
+      geometria?.type === 'LineString' &&
+      Array.isArray(geometria.coordinates) &&
+      geometria.coordinates.length >= 2 &&
+      geometria.coordinates.every(
+        coordenada =>
+          Array.isArray(coordenada) &&
+          this.coordenadaValida(coordenada[0], coordenada[1]),
+      )
+    ) {
+      this.coordenadasRutaMapa = geometria.coordinates.map(
+        coordenada => [
+          Number(coordenada[0]),
+          Number(coordenada[1]),
+        ] as [number, number],
+      );
+    }
+
+    for (const punto of version.puntos ?? []) {
+      if (
+        !punto.estado ||
+        punto.deleted_at ||
+        !this.coordenadaValida(punto.longitud, punto.latitud)
+      ) {
+        continue;
+      }
+
+      const tipo = punto.tipo_punto;
+
+      if (
+        tipo !== 'INICIO' &&
+        tipo !== 'RECOLECCION' &&
+        tipo !== 'DESCARGA' &&
+        tipo !== 'FINAL' &&
+        tipo !== 'REFERENCIA'
+      ) {
+        continue;
+      }
+
+      this.puntosRutaMapa.push({
+        longitud: Number(punto.longitud),
+        latitud: Number(punto.latitud),
+        tipo_punto: tipo,
+        orden: Number(punto.orden),
+        nombre: punto.nombre,
+      });
+    }
+
+    this.puntosRutaMapa.sort(
+      (a, b) => (a.orden ?? 0) - (b.orden ?? 0),
+    );
+  }
+
+  private coordenadaValida(
+    longitud: unknown,
+    latitud: unknown,
+  ): boolean {
+    if (
+      longitud === null || longitud === undefined || longitud === '' ||
+      latitud === null || latitud === undefined || latitud === ''
+    ) {
+      return false;
+    }
+
+    const lng = Number(longitud);
+    const lat = Number(latitud);
+
+    return (
+      Number.isFinite(lng) &&
+      Number.isFinite(lat) &&
+      lng >= -180 && lng <= 180 &&
+      lat >= -90 && lat <= 90
+    );
+  }
+
+  formatearDuracion(
+    valor: number | null | undefined,
+  ): string {
+    if (valor == null) return 'No registrada';
+
+    const minutos = Number(valor);
+
+    if (!Number.isSafeInteger(minutos) || minutos <= 0) {
+      return 'No registrada';
+    }
+
+    const horas = Math.floor(minutos / 60);
+    const restantes = minutos % 60;
+
+    if (!horas) return `${restantes} min`;
+    if (!restantes) return `${horas} h`;
+
+    return `${horas} h ${restantes} min`;
+  }
+
+  // ============================================================
   // PESTAÑAS
   // ============================================================
   readonly pestanas = [
@@ -65,11 +186,11 @@ export class ProgramacionesViewComponent implements OnChanges, OnDestroy {
       etiqueta: 'Equipo',
       icono: 'fa-solid fa-users',
     },
-    {
-      id: 'registro',
-      etiqueta: 'Registro',
-      icono: 'fa-solid fa-clock',
-    },
+    // {
+    //   id: 'registro',
+    //   etiqueta: 'Registro',
+    //   icono: 'fa-solid fa-clock',
+    // },
   ] as const;
 
   pestanaActiva:
@@ -192,6 +313,7 @@ export class ProgramacionesViewComponent implements OnChanges, OnDestroy {
               'No se pudo obtener la programación.';
           } else {
             this.programacion = response.data;
+            this.prepararMapa();
           }
 
           this.cdr.markForCheck();
@@ -329,5 +451,9 @@ export class ProgramacionesViewComponent implements OnChanges, OnDestroy {
     this.programacion = null;
     this.errorCarga = null;
     this.pestanaActiva = 'general';
+
+    this.coordenadasRutaMapa = [];
+    this.puntosRutaMapa = [];
+    this.errorMapa = null;
   }
 }

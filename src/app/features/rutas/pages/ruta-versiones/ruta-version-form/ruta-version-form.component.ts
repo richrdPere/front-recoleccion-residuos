@@ -22,6 +22,48 @@ import { TrazadoSelectorComponent } from '../../components/trazado-selector/traz
 // *********************************************************
 // VALIDACIÓN DE GEOMETRÍA
 // *********************************************************
+const enteroNoNegativoValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  const valor = control.value;
+
+  if (valor === null || valor === undefined || valor === '') {
+    return null;
+  }
+
+  return typeof valor === 'number' &&
+    Number.isSafeInteger(valor) &&
+    valor >= 0
+    ? null
+    : { enteroNoNegativo: true };
+};
+
+const duracionEstimadaValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  const horas = control.get('duracion_horas');
+  const minutos = control.get('duracion_minutos');
+
+  // Los validadores individuales muestran estos errores.
+  if (
+    !horas ||
+    !minutos ||
+    horas.invalid ||
+    minutos.invalid
+  ) {
+    return null;
+  }
+
+  const total = horas.value * 60 + minutos.value;
+
+  // INTEGER UNSIGNED de MySQL.
+  return Number.isSafeInteger(total) &&
+    total > 0 &&
+    total <= 4294967295
+    ? null
+    : { duracionEstimadaInvalida: true };
+};
+
 function leerGeometria(
   texto: string,
 ): RutaGeometriaGeoJSON | null {
@@ -178,7 +220,7 @@ const rangoFechasValidator: ValidatorFn = (
 @Component({
   selector: 'ruta-version-form',
   standalone: true,
-  imports: [CommonModule, UppercaseDirective, ReactiveFormsModule, MapaBaseComponent, ], // TrazadoSelectorComponent
+  imports: [CommonModule, UppercaseDirective, ReactiveFormsModule, MapaBaseComponent,], // TrazadoSelectorComponent
   templateUrl: './ruta-version-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -243,10 +285,21 @@ export class RutaVersionFormComponent
         [Validators.required, numeroPositivoValidator],
       ),
 
-      duracion_estimada_min: this.fb.control<number | null>(
-        null,
-        [Validators.required, numeroPositivoValidator],
-      ),
+      // duracion_estimada_min: this.fb.control<number | null>(
+      //   null,
+      //   [Validators.required, numeroPositivoValidator],
+      // ),
+
+      duracion_horas: this.fb.nonNullable.control(0, [
+        Validators.required,
+        enteroNoNegativoValidator,
+      ]),
+
+      duracion_minutos: this.fb.nonNullable.control(0, [
+        Validators.required,
+        enteroNoNegativoValidator,
+        Validators.max(59),
+      ]),
 
       fecha_vigencia_desde: this.fb.nonNullable.control('', [
         Validators.required,
@@ -262,7 +315,10 @@ export class RutaVersionFormComponent
       vigente: this.fb.nonNullable.control(false),
     },
     {
-      validators: rangoFechasValidator,
+      validators: [
+        rangoFechasValidator,
+        duracionEstimadaValidator,
+      ],
     },
   );
 
@@ -370,11 +426,12 @@ export class RutaVersionFormComponent
 
     const valores = this.form.getRawValue();
     const geometria = leerGeometria(valores.geometria_geojson);
+    const duracionMinutos = this.duracionTotalMinutos;
 
     if (
       !geometria ||
       valores.distancia_estimada_km === null ||
-      valores.duracion_estimada_min === null
+      duracionMinutos === null
     ) {
       return;
     }
@@ -392,7 +449,7 @@ export class RutaVersionFormComponent
     const datos = {
       geometria_geojson: geometria,
       distancia_estimada_km: valores.distancia_estimada_km,
-      duracion_estimada_min: valores.duracion_estimada_min,
+      duracion_estimada_min: duracionMinutos,
       fecha_vigencia_desde: valores.fecha_vigencia_desde,
       fecha_vigencia_hasta: valores.fecha_vigencia_hasta || null,
       observacion: valores.observacion.trim() || null,
@@ -588,6 +645,14 @@ export class RutaVersionFormComponent
       JSON.stringify(version.geometria_geojson) ?? '',
     );
 
+    const duracion = this.convertirNumeroPositivo(
+      version.duracion_estimada_min,
+    );
+
+    const totalMinutos = duracion !== null && Number.isSafeInteger(duracion)
+      ? duracion
+      : 0;
+
     this.form.patchValue({
       geometria_geojson: geometria
         ? JSON.stringify(geometria)
@@ -595,7 +660,9 @@ export class RutaVersionFormComponent
 
       distancia_estimada_km: this.convertirNumeroPositivo(version.distancia_estimada_km),
 
-      duracion_estimada_min: this.convertirNumeroPositivo(version.duracion_estimada_min),
+      duracion_horas: Math.floor(totalMinutos / 60),
+
+      duracion_minutos: totalMinutos % 60,
 
       fecha_vigencia_desde: version.fecha_vigencia_desde?.slice(0, 10) ?? '',
 
@@ -647,6 +714,45 @@ export class RutaVersionFormComponent
   // *********************************************************
   // MÉTODOS PRIVADOS
   // *********************************************************
+  get duracionTotalMinutos(): number | null {
+    const horas = this.form.controls.duracion_horas;
+    const minutos = this.form.controls.duracion_minutos;
+
+    if (
+      horas.invalid ||
+      minutos.invalid ||
+      horas.value === null ||
+      minutos.value === null
+    ) {
+      return null;
+    }
+
+    const total = horas.value * 60 + minutos.value;
+
+    return Number.isSafeInteger(total) &&
+      total > 0 &&
+      total <= 4294967295
+      ? total
+      : null;
+  }
+
+  get duracionInvalida(): boolean {
+    const horas = this.form.controls.duracion_horas;
+    const minutos = this.form.controls.duracion_minutos;
+
+    const mostrarError =
+      horas.touched ||
+      minutos.touched ||
+      horas.dirty ||
+      minutos.dirty;
+
+    return mostrarError && (
+      horas.invalid ||
+      minutos.invalid ||
+      this.form.hasError('duracionEstimadaInvalida')
+    );
+  }
+
   private reiniciarFormulario(): void {
     this.coordenadasRuta.set([]);
     this.errorMapa.set(null);
@@ -657,7 +763,8 @@ export class RutaVersionFormComponent
     this.form.reset({
       geometria_geojson: '',
       distancia_estimada_km: null,
-      duracion_estimada_min: null,
+      duracion_horas: 1,
+      duracion_minutos: 0,
       fecha_vigencia_desde: '',
       fecha_vigencia_hasta: '',
       observacion: '',

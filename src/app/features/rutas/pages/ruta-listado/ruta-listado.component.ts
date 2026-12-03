@@ -23,7 +23,6 @@ import { ZonaPoligonoGeoJSON } from 'src/app/features/zonas/interfaces';
 
 type EstadoRuta = 'BORRADOR' | 'ACTIVA' | 'INACTIVA';
 
-
 @Component({
   selector: 'ruta-listado',
   imports: [
@@ -90,6 +89,9 @@ export class RutaListadoComponent implements OnInit, OnDestroy {
   currentPage = 1;
 
   readonly pageSizeOptions = [5, 10, 20, 50];
+
+  // Estado switch
+  readonly usuariosCambiandoEstado = new Set<string>();
 
   // ============================================================
   // SELECTORES
@@ -306,6 +308,36 @@ export class RutaListadoComponent implements OnInit, OnDestroy {
   // ============================================================
   // CAMBIAR ESTADO DEL REGISTRO
   // ============================================================
+  formatearDuracion(
+    valor: number | string | null | undefined,
+  ): string {
+    if (
+      valor === null ||
+      valor === undefined ||
+      String(valor).trim() === ''
+    ) {
+      return 'No registrada';
+    }
+
+    const total = Number(valor);
+
+    if (!Number.isSafeInteger(total) || total <= 0) {
+      return 'No registrada';
+    }
+
+    const horas = Math.floor(total / 60);
+    const minutos = total % 60;
+
+    if (horas === 0) {
+      return `${minutos} min`;
+    }
+
+    if (minutos === 0) {
+      return `${horas} h`;
+    }
+
+    return `${horas} h ${minutos} min`;
+  }
 
   cambiarEstado(ruta: RutaPaginadaItem): void {
     if (this.estaProcesando(ruta.id_ruta)) {

@@ -377,6 +377,23 @@ export class PersonalPageComponent implements OnInit {
     this.getPersonalPaginated();
   }
 
+  onPersonalGuardado(): void {
+    clearTimeout(this.searchTimeout);
+
+    if (!this.modoEdicion) {
+      // Mostrar los registros recientes después de crear.
+      this.page = 1;
+      this.currentPage = 1;
+
+      this.searchBusqueda = '';
+      this.estadoLaboralBusqueda = '';
+      this.tipoContratoBusqueda = '';
+    }
+
+    this.getPersonalPaginated();
+    this.initUsuariosSinPersonal();
+  }
+
 
   // getTipoIcon(
   //   tipo: TipoVehiculo,
@@ -440,6 +457,56 @@ export class PersonalPageComponent implements OnInit {
     };
   }
 
+  obtenerClaseContrato(tipo: string | null | undefined): string {
+    switch (tipo) {
+      case 'NOMBRADO':
+        return 'badge-primary';
+
+      case 'CONTRATADO':
+        return 'badge-info';
+
+      case 'CAS':
+        return 'badge-success';
+
+      case 'LOCADOR':
+        return 'badge-warning';
+
+      case 'TERCERO':
+        return 'badge-secondary';
+
+      case 'OTRO':
+        return 'badge-neutral';
+
+      default:
+        return 'badge-ghost';
+    }
+  }
+
+  obtenerNombreContrato(tipo: string | null | undefined): string {
+    switch (tipo) {
+      case 'NOMBRADO':
+        return 'Nombrado';
+
+      case 'CONTRATADO':
+        return 'Contratado';
+
+      case 'CAS':
+        return 'CAS';
+
+      case 'LOCADOR':
+        return 'Locador';
+
+      case 'TERCERO':
+        return 'Tercero';
+
+      case 'OTRO':
+        return 'Otro';
+
+      default:
+        return 'Sin especificar';
+    }
+  }
+
   limpiarFiltros(): void {
     this.searchBusqueda = '';
     this.estadoLaboralBusqueda = '';
@@ -455,6 +522,9 @@ export class PersonalPageComponent implements OnInit {
   abrirModal() {
     this.modoEdicion = false;
     this.personalSeleccionado = null;
+
+    this.initUsuariosSinPersonal();
+
     this.mostrarModal = true;
   }
 

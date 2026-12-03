@@ -322,6 +322,99 @@
               </dl>
             </section>
 
+            <!-- MAPA Y RESUMEN DE LA VERSIÓN ASIGNADA -->
+            <section class="space-y-4 border-t border-base-300 pt-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 class="flex items-center gap-2 font-semibold">
+                    <i class="fa-solid fa-map-location-dot text-primary" aria-hidden="true"></i>
+                    Trazado programado
+                  </h3>
+
+                  <p class="mt-1 text-xs text-base-content/60">
+                    Ruta y puntos de la versión asignada a esta programación.
+                  </p>
+                </div>
+
+                <span class="badge badge-soft badge-primary whitespace-nowrap">
+                  Versión {{ detalle.version_ruta.numero_version }}
+                </span>
+              </div>
+
+              <!-- INDICADORES -->
+              <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="rounded-xl border border-base-300 bg-base-200/30 p-4">
+                  <dt class="flex items-center gap-2 text-xs text-base-content/60">
+                    <i class="fa-solid fa-road" aria-hidden="true"></i>
+                    Distancia estimada
+                  </dt>
+
+                  <dd class="mt-2 text-lg font-semibold">
+                    @if (detalle.version_ruta.distancia_estimada_km != null) {
+                    {{ detalle.version_ruta.distancia_estimada_km | number:'1.0-2' }}
+                    <span class="text-sm font-normal">km</span>
+                    } @else {
+                    <span class="text-sm font-normal">No registrada</span>
+                    }
+                  </dd>
+                </div>
+
+                <div class="rounded-xl border border-base-300 bg-base-200/30 p-4">
+                  <dt class="flex items-center gap-2 text-xs text-base-content/60">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    Duración estimada
+                  </dt>
+
+                  <dd class="mt-2 text-lg font-semibold">
+                    {{ formatearDuracion(detalle.version_ruta.duracion_estimada_min) }}
+                  </dd>
+                </div>
+
+                <div class="rounded-xl border border-base-300 bg-base-200/30 p-4">
+                  <dt class="flex items-center gap-2 text-xs text-base-content/60">
+                    <i class="fa-solid fa-recycle" aria-hidden="true"></i>
+                    Puntos de recolección
+                  </dt>
+
+                  <dd class="mt-2 text-lg font-semibold">
+                    {{ cantidadPuntosRecoleccion }}
+                  </dd>
+                </div>
+              </dl>
+
+              @if (coordenadasRutaMapa.length >= 2) {
+              <!-- Se crea al abrir la pestaña para evitar tamaños incorrectos. -->
+              @if (pestanaActiva === 'recursos') {
+              <div class="overflow-hidden rounded-xl border border-base-300" style="height: clamp(320px, 50vh, 480px);">
+                <mapa-base [coordenadasRuta]="coordenadasRutaMapa" [enfocarTrazado]="true"
+                  [puntosOperativos]="puntosRutaMapa" [mostrarVerticesRuta]="false" [mostrarZonas]="false"
+                  [mostrarRuta]="false" [mostrarPuntos]="false" [habilitarEdicionZona]="false"
+                  [habilitarSeleccionRuta]="false" [habilitarSeleccionPunto]="false" (mapaError)="errorMapa = $event" />
+              </div>
+              }
+
+              @if (errorMapa) {
+              <p class="text-sm text-error" role="alert">
+                {{ errorMapa }}
+              </p>
+              }
+
+              <p class="flex items-start gap-2 text-xs text-base-content/60">
+                <i class="fa-solid fa-circle-info mt-0.5" aria-hidden="true"></i>
+                El mapa muestra el trazado planificado. La ubicación del vehículo
+                durante el servicio se consulta en Monitoreo.
+              </p>
+              } @else {
+              <div class="flex items-center gap-3 rounded-xl border border-dashed border-base-300 bg-base-200/30 p-5">
+                <i class="fa-solid fa-map text-xl text-base-content/40" aria-hidden="true"></i>
+
+                <p class="text-sm text-base-content/60">
+                  La versión asignada no tiene un trazado válido para mostrar.
+                </p>
+              </div>
+              }
+            </section>
+
             <!-- VEHÍCULO -->
             <section class="space-y-3 border-t border-base-300 pt-5">
               <h3 class="flex items-center gap-2 font-semibold">
@@ -461,7 +554,7 @@
           <!-- ============================================= -->
           <!-- REGISTRO -->
           <!-- ============================================= -->
-          <section id="programacion-panel-registro" role="tabpanel" aria-labelledby="programacion-tab-registro"
+          <!-- <section id="programacion-panel-registro" role="tabpanel" aria-labelledby="programacion-tab-registro"
             tabindex="0" [hidden]="pestanaActiva !== 'registro'" class="space-y-3 rounded-xl
                    focus-visible:outline-2
                    focus-visible:outline-primary">
@@ -513,7 +606,7 @@
               </div>
               }
             </dl>
-          </section>
+          </section> -->
         </div>
 
         <!-- SIN DATOS -->

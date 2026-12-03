@@ -169,7 +169,54 @@
                 </div>
 
                 <!-- Fecha de salida -->
+                <!-- Fecha de salida -->
                 <div class="form-control">
+                  <label class="label" for="personal-fecha-salida">
+                    <span class="label-text">
+                      Fecha de salida
+
+                      @if (esRequerido('fecha_salida')) {
+                      <span class="font-bold text-red-500">*</span>
+                      }
+                    </span>
+                  </label>
+
+                  <label class="mb-3 flex cursor-pointer items-center gap-2" for="personal-sin-fecha-salida">
+                    <input id="personal-sin-fecha-salida" type="checkbox" formControlName="sin_fecha_salida"
+                      class="checkbox checkbox-primary checkbox-sm" aria-describedby="personal-fecha-salida-ayuda" />
+
+                    <span class="text-sm">
+                      Sin fecha de salida definida
+                    </span>
+                  </label>
+
+                  <input id="personal-fecha-salida" type="date" formControlName="fecha_salida"
+                    class="input input-bordered border-2 w-full rounded-lg"
+                    [attr.min]="formPersonal.get('fecha_ingreso')?.value || null"
+                    [class.input-success]="!sinFechaSalida && campoCompleto('fecha_salida') && !fechasPersonalInvalidas"
+                    [class.input-error]="campoInvalido('fecha_salida') || fechasPersonalInvalidas"
+                    [attr.aria-invalid]="campoInvalido('fecha_salida') || fechasPersonalInvalidas"
+                    aria-describedby="personal-fecha-salida-ayuda fecha-salida-error" />
+
+                  <p id="personal-fecha-salida-ayuda" class="mt-1 text-xs text-base-content/65">
+                    {{ ayudaFechaSalida }}
+                  </p>
+
+                  <div id="fecha-salida-error" aria-live="polite">
+                    @if (campoInvalido('fecha_salida')) {
+                    <p class="mt-1 text-sm text-red-500">
+                      {{ obtenerError('fecha_salida') }}
+                    </p>
+                    }
+
+                    @if (fechasPersonalInvalidas) {
+                    <p class="mt-1 text-sm text-red-500">
+                      La fecha de salida no puede ser anterior a la fecha de ingreso.
+                    </p>
+                    }
+                  </div>
+                </div>
+                <!-- <div class="form-control">
                   <label class="label" for="personal-fecha-salida">
                     <span class="label-text">
                       Fecha de salida
@@ -191,7 +238,7 @@
                     {{ obtenerError('fecha_salida') }}
                   </p>
                   }
-                </div>
+                </div> -->
 
                 <!-- Contrato -->
                 <div class="form-control">
@@ -453,14 +500,20 @@
                       </span>
                     </label>
 
-                    <input id="conductor-estado-licencia" type="text" formControlName="estado_licencia"
-                      placeholder="Ingrese el estado de la licencia"
-                      class="input input-bordered border-2 w-full rounded-lg placeholder-gray-400 transition-colors duration-200"
-                      [class.input-success]="campoCompleto('conductor.estado_licencia')"
-                      [class.input-error]="campoInvalido('conductor.estado_licencia')"
+                    <select id="conductor-estado-licencia" formControlName="estado_licencia"
+                      class="select select-bordered border-2 w-full rounded-lg transition-colors duration-200"
+                      [class.select-success]="campoCompleto('conductor.estado_licencia')"
+                      [class.select-error]="campoInvalido('conductor.estado_licencia')"
                       [attr.aria-invalid]="campoInvalido('conductor.estado_licencia')"
-                      [attr.aria-describedby]="campoInvalido('conductor.estado_licencia') ? 'conductor-estado-licencia-error' : null"
-                      appUppercase />
+                      [attr.aria-describedby]="campoInvalido('conductor.estado_licencia') ? 'conductor-estado-licencia-error' : null">
+                      <option value="" disabled>Seleccionar estado de licencia</option>
+
+                      @for (opcion of estadosLicencia; track opcion.value) {
+                      <option [value]="opcion.value">
+                        {{ opcion.label }}
+                      </option>
+                      }
+                    </select>
 
                     @if (campoInvalido('conductor.estado_licencia')) {
                     <p id="conductor-estado-licencia-error" class="mt-1 text-sm text-red-500">

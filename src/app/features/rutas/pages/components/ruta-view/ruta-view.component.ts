@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { finalize, Subscription } from 'rxjs';
+import type { Polygon, MultiPolygon } from 'geojson';
 
 // Service
-import { RutasServices } from
-  'src/app/features/rutas/services/rutas.service';
+import { RutasServices } from 'src/app/features/rutas/services/rutas.service';
 
 // Interfaces
 import { RutaDetalleData } from '../../../interfaces/rutas/update-ruta.interface';
@@ -15,10 +15,13 @@ interface CampoDetalle {
   valor: string;
 }
 
+// Componentes
+import { MapaBaseComponent, PuntoOperativoMapa } from 'src/app/shared/components/mapa-base/mapa-base.component';
+
 @Component({
   selector: 'rutas-view',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MapaBaseComponent,],
   templateUrl: './ruta-view.component.html',
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +59,21 @@ export class RutasViewComponent implements OnChanges, OnDestroy {
     private readonly rutasService: RutasServices,
     private readonly cdr: ChangeDetectorRef,
   ) { }
+
+  // ============================================================
+  // MAPA
+  // ============================================================
+  zonaVisualMapa: {
+    nombre: string;
+    color: string | null;
+    poligono_geojson: Polygon | MultiPolygon | null;
+  } | null = null;
+
+  coordenadasVersionMapa: [number, number][] = [];
+  puntosVersionMapa: PuntoOperativoMapa[] = [];
+
+  errorMapaGeneral: string | null = null;
+  errorMapaVersion: string | null = null;
 
   // ============================================================
   // PESTAÑAS
@@ -137,6 +155,82 @@ export class RutasViewComponent implements OnChanges, OnDestroy {
     botones?.[nuevoIndice]?.focus();
   }
 
+  // Preparar mapa
+  private prepararMapas(): void {
+    this.errorMapaGeneral = null;
+    this.errorMapaVersion = null;
+
+    this.coordenadasVersionMapa = [];
+    this.puntosVersionMapa = [];
+
+    const zona = this.ruta?.zona;
+
+    this.zonaVisualMapa = zona?.poligono_geojson
+      ? {
+        nombre: zona.nombre,
+        color: zona.color,
+        poligono_geojson: zona.poligono_geojson,
+      }
+      : null;
+
+    const version = this.ruta?.version_vigente;
+    const geometria = version?.geometria_geojson;
+
+    if (
+      geometria?.type === 'LineString' &&
+      Array.isArray(geometria.coordinates) &&
+      geometria.coordinates.length >= 2
+    ) {
+      const coordenadas = geometria.coordinates;
+
+      const validas = coordenadas.every(
+        (posicion) =>
+          Array.isArray(posicion) &&
+          posicion.length >= 2 &&
+          Number.isFinite(posicion[0]) &&
+          Number.isFinite(posicion[1]) &&
+          Math.abs(posicion[0]) <= 180 &&
+          Math.abs(posicion[1]) <= 90,
+      );
+
+      if (validas) {
+        this.coordenadasVersionMapa = coordenadas.map(
+          ([longitud, latitud]): [number, number] => [
+            longitud,
+            latitud,
+          ],
+        );
+      }
+    }
+
+    this.puntosVersionMapa = (version?.puntos ?? [])
+      .filter(
+        (punto) =>
+          punto.estado &&
+          !punto.deleted_at &&
+          punto.longitud !== null &&
+          punto.latitud !== null &&
+          String(punto.longitud).trim() !== '' &&
+          String(punto.latitud).trim() !== '',
+      )
+      .map(
+        (punto): PuntoOperativoMapa => ({
+          longitud: Number(punto.longitud),
+          latitud: Number(punto.latitud),
+          tipo_punto: punto.tipo_punto,
+          orden: punto.orden,
+          nombre: punto.nombre,
+        }),
+      )
+      .filter(
+        (punto) =>
+          Number.isFinite(punto.longitud) &&
+          Number.isFinite(punto.latitud) &&
+          Math.abs(punto.longitud) <= 180 &&
+          Math.abs(punto.latitud) <= 90,
+      );
+  }
+
   // ============================================================
   // CICLO DE VIDA
   // ============================================================
@@ -199,23 +293,23 @@ export class RutasViewComponent implements OnChanges, OnDestroy {
       .subscribe({
         next: (response) => {
           if (!response.success || !response.data) {
-            this.errorCarga =
-              response.message ||
-              'No se pudo obtener la información de la ruta.';
+            this.errorCarga = response.message || 'No se pudo obtener la información de la ruta.';
 
             this.cdr.markForCheck();
             return;
           }
 
           this.ruta = response.data;
+          this.prepararMapas();
 
           this.camposZona = this.obtenerCampos(
             this.ruta.zona,
+            ['poligono_geojson'],
           );
 
           this.camposVersion = this.obtenerCampos(
             this.ruta.version_vigente,
-            ['puntos'],
+            ['puntos', 'geometria_geojson'],
           );
 
           this.horariosDetalle = (this.ruta.horarios ?? [])
@@ -389,13 +483,20 @@ export class RutasViewComponent implements OnChanges, OnDestroy {
   }
 
   private limpiarDatos(): void {
-  this.ruta = null;
-  this.errorCarga = null;
+    this.ruta = null;
+    this.errorCarga = null;
 
-  this.camposZona = [];
-  this.camposVersion = [];
-  this.horariosDetalle = [];
+    this.camposZona = [];
+    this.camposVersion = [];
+    this.horariosDetalle = [];
 
-  this.pestanaActiva = 'general';
+    this.zonaVisualMapa = null;
+    this.coordenadasVersionMapa = [];
+    this.puntosVersionMapa = [];
+
+    this.errorMapaGeneral = null;
+    this.errorMapaVersion = null;
+
+    this.pestanaActiva = 'general';
   }
 }

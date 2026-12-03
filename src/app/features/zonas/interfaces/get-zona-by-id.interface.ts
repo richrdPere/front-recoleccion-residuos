@@ -1,5 +1,6 @@
 import { ApiResponse } from "src/app/core/models/api-response.model";
 import { ZonaData } from "./get-zonas-paginated.interface";
+import type { Polygon, MultiPolygon } from 'geojson';
 
 // *********************************************************
 // RUTA ASOCIADA A UNA ZONA
@@ -16,7 +17,8 @@ export interface ZonaRutaData {
 // *********************************************************
 // DETALLE DE ZONA
 // *********************************************************
-export interface ZonaDetalleData extends ZonaData {
+export interface ZonaDetalleData extends Omit<ZonaData, 'poligono_geojson'> {
+  poligono_geojson: Polygon | MultiPolygon | null;
   rutas: ZonaRutaData[];
 }
 

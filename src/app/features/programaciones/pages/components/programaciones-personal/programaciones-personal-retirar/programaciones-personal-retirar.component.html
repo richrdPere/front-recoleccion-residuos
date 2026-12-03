@@ -76,10 +76,13 @@
 
       <textarea id="retirar-personal-observacion" formControlName="observacion" rows="4"
         placeholder="Indique por qué se retira al personal de la programación."
-        class="textarea textarea-bordered w-full" [class.textarea-error]="observacionInvalida"
-        [attr.aria-invalid]="observacionInvalida" [attr.aria-describedby]="
+         class="textarea textarea-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
+        [class.textarea-success]="campoCompleto('observacion')"
+        [class.textarea-error]="observacionInvalida"
+        [attr.aria-invalid]="observacionInvalida"
+        [attr.aria-describedby]="
           observacionInvalida ? 'retirar-personal-observacion-error' : null
-        "></textarea>
+        " appUppercase></textarea>
 
       @if (observacionInvalida) {
       <p id="retirar-personal-observacion-error" class="mt-1 text-sm text-red-500">
@@ -89,22 +92,30 @@
     </div>
   </fieldset>
 
-  <!-- ACCIONES -->
-  <div class="flex flex-col-reverse gap-3 border-t border-base-300
-           pt-4 sm:flex-row sm:justify-end">
-    <button type="button" class="btn btn-ghost" [disabled]="isLoading" (click)="cancelar()">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-      Volver al listado
-    </button>
+  <!-- ================================================= -->
+  <!-- FOOTER -->
+  <!-- ================================================= -->
+  <div class="flex shrink-0 flex-col-reverse gap-3
+           border-t border-base-300 bg-base-100
+           px-5 py-4 sm:flex-row sm:items-center
+           sm:justify-center sm:px-6">
 
-    <button type="submit" class="btn btn-error" [disabled]="isLoading || !seleccionValida">
-      @if (isLoading) {
-      <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-      Retirando...
-      } @else {
-      <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
-      Retirar personal
-      }
-    </button>
+    <div class="flex flex-col-reverse gap-5 sm:flex-row sm:justify-end">
+      <button type="button" class="btn btn-ghost" [disabled]="isLoading" (click)="cancelar()">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Volver al listado
+      </button>
+
+      <button type="submit" class="btn btn-error" [disabled]="isLoading || !seleccionValida">
+        @if (isLoading) {
+        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+        Retirando...
+        } @else {
+        <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
+        Retirar personal
+        }
+      </button>
+    </div>
+
   </div>
 </form>

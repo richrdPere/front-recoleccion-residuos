@@ -82,11 +82,8 @@
             Equipo asignado
           </h3>
 
-          <button type="button" class="btn btn-primary btn-sm" [disabled]="
-        loading ||
-        !!errorCarga ||
-        programacion_id === null
-      " (click)="abrirAgregarPersonal()">
+          <button type="button" class="btn btn-primary btn-sm"
+            [disabled]="loading || !!errorCarga || programacion_id === null" (click)="abrirAgregarPersonal()">
             <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
             Agregar personal
           </button>
@@ -190,11 +187,11 @@
                       {{ obtenerNombreCompleto(item) }}
                     </h3>
 
-                    <p class="wrap-break-word text-xs text-base-content/60">
+                    <!-- <p class="wrap-break-word text-xs text-base-content/60">
                       {{ item.personal.codigo_empleado || 'Sin código' }}
                       · Documento:
                       {{ item.personal.usuario.persona.numero_documento || 'No registrado' }}
-                    </p>
+                    </p> -->
 
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="badge h-auto gap-1 py-1" [ngClass]="obtenerFuncion(item.funcion).class">
@@ -215,11 +212,18 @@
                   </div>
                 </div>
 
+                @if (item.estado_asignacion === 'RETIRADO') {
+                <span class="badge badge-soft badge-neutral gap-2 whitespace-nowrap">
+                  <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
+                  Retirado
+                </span>
+                } @else {
                 <button type="button" class="btn btn-error btn-outline btn-sm shrink-0"
                   [disabled]="loading || guardandoPersonal" (click)="abrirRetirarPersonal(item)">
                   <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
                   Retirar
                 </button>
+                }
 
                 <button type="button" class="btn btn-ghost btn-sm shrink-0" [attr.aria-expanded]="
                           asignacionExpandidaId === item.id_programacion_personal
@@ -449,7 +453,7 @@
       </div>
 
       <!-- FOOTER -->
-      @if (vistaPersonal != 'agregar') {
+      @if (vistaPersonal != 'agregar' && vistaPersonal !== 'retirar') {
       <footer class="flex shrink-0 flex-col-reverse gap-3 border-t border-base-300
                  px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p class="flex items-center gap-2 text-xs text-base-content/50">

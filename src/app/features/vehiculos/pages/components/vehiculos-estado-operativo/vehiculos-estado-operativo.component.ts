@@ -3,17 +3,19 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, finalize, takeUntil } from 'rxjs';
 
+// Directives
+import { UppercaseDirective } from 'src/app/shared/directives/uppercase.directive';
+
 // Services
 import { VehiculosService } from '../../../services/vehiculos.service';
 
 // Interfaces
 import { ChangeVehiculoEstadoOperativoRequest, EstadoOperativoVehiculo, VehiculoData } from '../../../models';
 
-
 @Component({
   selector: 'vehiculos-estado-operativo',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, UppercaseDirective],
   templateUrl: './vehiculos-estado-operativo.component.html',
 })
 export class VehiculosEstadoOperativoComponent implements OnChanges, OnDestroy {
@@ -134,8 +136,7 @@ export class VehiculosEstadoOperativoComponent implements OnChanges, OnDestroy {
       return;
     }
 
-    const { estado_operativo, observacion } =
-      this.formEstadoOperativo.getRawValue();
+    const { estado_operativo, observacion } = this.formEstadoOperativo.getRawValue();
 
     const estadoValido = this.estadosOperativos.some(
       (opcion) => opcion.value === estado_operativo,

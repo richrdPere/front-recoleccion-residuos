@@ -131,7 +131,7 @@
 
             <textarea id="vehiculo-estado-observacion" class="textarea textarea-bordered min-h-28
                      w-full rounded-xl" formControlName="observacion"
-              placeholder="Describe el motivo del cambio de estado." rows="4" maxlength="1000"></textarea>
+              placeholder="Describe el motivo del cambio de estado." rows="4" maxlength="1000" appUppercase></textarea>
 
             @if (campoInvalido('observacion')) {
             <p class="mt-1 text-xs text-error">

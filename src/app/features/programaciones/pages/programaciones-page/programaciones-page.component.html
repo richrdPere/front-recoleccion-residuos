@@ -114,23 +114,6 @@
               [class.input-error]="!!errorFiltros" />
           </div>
 
-          <!-- Fecha Hasta -->
-          <!-- <div class="min-w-0">
-            <label for="filtro-fecha-hasta" class="mb-1.5 text-xs font-semibold uppercase
-                     tracking-wide text-base-content/60">
-              Fecha hasta
-            </label>
-
-            <input id="filtro-fecha-hasta" type="date" class="input input-bordered h-11 min-h-11
-                    w-full min-w-0 rounded-xl bg-base-200
-                    pr-4 transition-colors
-                    focus:border-primary focus:outline-none
-                    focus:ring-2 focus:ring-primary/30f"
-              [ngClass]="fechaHastaBusqueda.trim() ? 'border-primary' : 'border-base-500'"
-              [(ngModel)]="fechaHastaBusqueda" (ngModelChange)="onFiltroChange()"
-              [class.input-error]="!!errorFiltros" />
-          </div> -->
-
           <!-- Limpiar -->
           @if (hayFiltros) {
           <div class="min-w-0">
@@ -149,43 +132,6 @@
           }
 
 
-          <!-- Ruta -->
-          <!-- <label class="form-control w-full">
-            <span class="mb-1.5 text-xs font-semibold uppercase
-                     tracking-wide text-base-content/60">
-              Ruta
-            </span>
-
-            <select class="select select-bordered h-11 min-h-11 w-full rounded-xl" [(ngModel)]="rutaBusqueda"
-              (ngModelChange)="onFiltroChange()">
-              <option [ngValue]="null">Todas las rutas</option>
-
-              @for (ruta of rutasFiltro; track ruta.id_ruta) {
-              <option [ngValue]="ruta.id_ruta">
-                {{ ruta.codigo }} — {{ ruta.nombre }}
-              </option>
-              }
-            </select>
-          </label> -->
-
-          <!-- Vehículo -->
-          <!-- <label class="form-control w-full">
-            <span class="mb-1.5 text-xs font-semibold uppercase
-                     tracking-wide text-base-content/60">
-              Vehículo
-            </span>
-
-            <select class="select select-bordered h-11 min-h-11 w-full rounded-xl" [(ngModel)]="vehiculoBusqueda"
-              (ngModelChange)="onFiltroChange()">
-              <option [ngValue]="null">Todos los vehículos</option>
-
-              @for ( vehiculo of vehiculosFiltro; track vehiculo.id_vehiculo ) {
-              <option [ngValue]="vehiculo.id_vehiculo">
-                {{ vehiculo.codigo }} — {{ vehiculo.placa }}
-              </option>
-              }
-            </select>
-          </label> -->
         </div>
 
         @if (errorFiltros) {
@@ -194,14 +140,7 @@
         </p>
         }
 
-        <!-- @if (hayFiltros) {
-        <div class="mt-4 flex justify-end">
-          <button type="button" class="btn btn-ghost btn-sm" (click)="limpiarFiltros()">
-            <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
-            Limpiar filtros
-          </button>
-        </div>
-        } -->
+
       </div>
 
       <!-- ================================================= -->
@@ -233,7 +172,13 @@
 
   <!-- Modal para ver al personal asignado -->
   <programaciones-personal [mostrarModal]="mostrarModalPersonal" [programacion_id]="programacionPersonalId"
-    (modalCerrado)="cerrarPersonalProgramacion()" />
+    [personalDisponible]="personalDisponibleAsignacion" [cargandoDisponibilidad]="cargandoPersonalAsignacion"
+    [errorDisponibilidad]="errorPersonalAsignacion" (solicitarDisponibilidad)="cargarPersonalDisponibleAsignacion()"
+    (personalActualizado)="getProgramacionesPaginated()" (modalCerrado)="cerrarPersonalProgramacion()" />
+  <!-- <programaciones-personal
+  [mostrarModal]="mostrarModalPersonal"
+  [programacion_id]="programacionPersonalId"
+    (modalCerrado)="cerrarPersonalProgramacion()" /> -->
 
   <!-- ================================================= -->
   <!-- TABLA DE PROGRAMACIONES -->
@@ -404,56 +349,36 @@
               </div>
             </td>
 
-            <!-- Personal -->
-            <!-- <td>
-              <div class="min-w-52 space-y-2">
-                @for (
-                asignacion of programacion.personal_asignado;
-                track asignacion.id_programacion_personal
-                ) {
-                <div>
-                  <p class="text-sm font-medium">
-                    {{ getNombrePersonal(asignacion) }}
 
-                    @if (asignacion.es_principal) {
-                    <i class="fa-solid fa-star ml-1 text-xs text-warning" title="Personal principal"
-                      aria-label="Personal principal"></i>
-                    }
-                  </p>
-
-                  <p class="text-xs text-base-content/50">
-                    {{ getFuncion(asignacion.funcion) }}
-                    · {{ asignacion.estado_asignacion }}
-                  </p>
-                </div>
-                } @empty {
-                <span class="text-sm text-base-content/50">
-                  Sin personal asignado
-                </span>
-                }
-              </div>
-            </td> -->
-
-            <!-- Turno -->
+            <!-- TURNO -->
             <td class="whitespace-nowrap">
-              {{ getTurno(programacion.turno) }}
+              <span class="badge badge-soft h-auto min-h-7 gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                [ngClass]="getTurnoBadge(programacion.turno).clase">
+                <i [class]="getTurnoBadge(programacion.turno).icono" aria-hidden="true"></i>
+
+                {{ getTurno(programacion.turno) }}
+              </span>
             </td>
 
-            <!-- Estado -->
+            <!-- ESTADO -->
             <td class="text-center">
-              <span class="badge whitespace-nowrap" [ngClass]="
-                        getEstadoProgramacion(
-                          programacion.estado_programacion
-                        ).class
-                      ">
-                {{ getEstadoProgramacion( programacion.estado_programacion ).label }}
-              </span>
+              <div class="flex flex-col items-center gap-2">
+                <span
+                  class="badge badge-soft h-auto min-h-7 gap-2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold"
+                  [ngClass]="getEstadoProgramacion(programacion.estado_programacion).class">
+                  <i [class]="getIconoEstadoProgramacion(programacion.estado_programacion)" aria-hidden="true"></i>
 
-              @if (programacion.motivo_cancelacion) {
-              <p class="mt-2 max-w-48 truncate text-xs text-error" [title]="programacion.motivo_cancelacion">
-                {{ programacion.motivo_cancelacion }}
-              </p>
-              }
+                  {{
+                  getEstadoProgramacion(programacion.estado_programacion).label
+                  }}
+                </span>
+
+                @if (programacion.motivo_cancelacion) {
+                <p class="max-w-48 truncate text-xs text-error" [title]="programacion.motivo_cancelacion">
+                  {{ programacion.motivo_cancelacion }}
+                </p>
+                }
+              </div>
             </td>
 
             <!-- Actualización -->
@@ -465,37 +390,49 @@
             <td>
               <div class="flex items-center justify-center gap-1">
 
-                <button type="button" class="btn btn-ghost btn-circle btn-sm" title="Ver personal"
-                  aria-label="Ver personal" (click)="abrirPersonalProgramacion(programacion.id_programacion)">
-                  <!-- <i class="fa-solid fa-users-rectangle" aria-hidden="true"></i> -->
-                  <i class="fa-solid fa-users" aria-hidden="true"></i>
-                </button>
+                <!-- Ver personal: disponible para consultar el historial -->
+                <div class="tooltip tooltip-left" data-tip="Consultar personal asignado">
+                  <button type="button" class="btn btn-ghost btn-circle btn-sm" title="Consultar personal asignado"
+                    aria-label="Consultar personal asignado"
+                    (click)="abrirPersonalProgramacion(programacion.id_programacion)">
+                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                  </button>
+                </div>
 
-                <button type="button" class="btn btn-ghost btn-circle btn-sm" title="Ver programación"
-                  aria-label="Ver detalle de la programación" (click)="abrirDetalle(programacion)">
-                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                </button>
+                <!-- Ver detalle -->
+                <div class="tooltip tooltip-left" data-tip="Ver detalle">
+                  <button type="button" class="btn btn-ghost btn-circle btn-sm" title="Ver programación"
+                    aria-label="Ver detalle de la programación" (click)="abrirDetalle(programacion)">
+                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
 
-                <button type="button" class="btn btn-ghost btn-circle btn-sm" title="Editar programación"
-                  aria-label="Editar programación" [disabled]="
-                          estaProcesando(programacion.id_programacion)
-                        " (click)="abrirEdicion(programacion)">
-                  <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
-                </button>
+                <!-- Editar -->
+                <div class="tooltip tooltip-left"
+                  [attr.data-tip]="!puedeEditar(programacion) ? 'Una programación finalizada o cancelada no puede editarse.' : 'Editar programación'">
+                  <button type="button" class="btn btn-ghost btn-circle btn-sm" aria-label="Editar programación"
+                    [disabled]="!puedeEditar(programacion) || estaProcesando(programacion.id_programacion)"
+                    (click)="abrirEdicion(programacion)">
+                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                  </button>
+                </div>
 
-                <button type="button" class="btn btn-ghost btn-circle btn-sm text-error" title="Cancelar programación"
-                  aria-label="Cancelar programación" [disabled]="
-                          !puedeCancelar(programacion) ||
-                          estaProcesando(programacion.id_programacion)
-                        " (click)="cancelarProgramacion(programacion)">
-                  @if (
-                  estaProcesando(programacion.id_programacion)
-                  ) {
-                  <span class="loading loading-spinner loading-xs"></span>
-                  } @else {
-                  <i class="fa-solid fa-ban" aria-hidden="true"></i>
-                  }
-                </button>
+                <!-- Cancelar -->
+                <div class="tooltip tooltip-left"
+                  [attr.data-tip]="!puedeCancelar(programacion) ? 'Una programación finalizada o cancelada no puede cancelarse.' : 'Cancelar programación'">
+                  <button type="button" class="btn btn-ghost btn-circle btn-sm text-error"
+                    aria-label="Cancelar programación"
+                    [disabled]="!puedeCancelar(programacion) || estaProcesando(programacion.id_programacion)"
+                    (click)="cancelarProgramacion(programacion)">
+
+                    @if (estaProcesando(programacion.id_programacion)) {
+                    <span class="loading loading-spinner loading-xs"></span>
+                    } @else {
+                    <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                    }
+                  </button>
+                </div>
+
               </div>
             </td>
           </tr>
@@ -611,10 +548,10 @@
       Limpiar filtros
     </button>
     } @else {
-       <button type="button" class="btn btn-primary btn-sm w-full gap-2 rounded-xl sm:w-auto" (click)="abrirModal()">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-        Nueva programación
-      </button>
+    <button type="button" class="btn btn-primary btn-sm w-full gap-2 rounded-xl sm:w-auto" (click)="abrirModal()">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i>
+      Nueva programación
+    </button>
     }
   </section>
   }

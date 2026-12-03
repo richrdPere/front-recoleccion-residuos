@@ -53,9 +53,10 @@
           </span>
         </label>
 
-        <select id="agregar-personal-funcion" formControlName="funcion" class="select select-bordered w-full"
-          [class.select-error]="campoInvalido('funcion')" [attr.aria-invalid]="campoInvalido('funcion')"
-          [attr.aria-describedby]="
+        <select id="agregar-personal-funcion" formControlName="funcion"
+          class="select select-bordered border-2 w-full rounded-lg transition-colors duration-200"
+          [class.select-success]="campoCompleto('funcion')" [class.select-error]="campoInvalido('funcion')"
+          [attr.aria-invalid]="campoInvalido('funcion')" [attr.aria-describedby]="
             campoInvalido('funcion') ? 'agregar-personal-funcion-error' : null
           ">
           <option value="" disabled>Seleccionar función</option>
@@ -83,9 +84,10 @@
           </span>
         </label>
 
-        <select id="agregar-personal-selector" formControlName="id_personal" class="select select-bordered w-full"
-          [class.select-error]="campoInvalido('id_personal')" [attr.aria-invalid]="campoInvalido('id_personal')"
-          [attr.aria-describedby]="
+        <select id="agregar-personal-selector" formControlName="id_personal"
+          class="select select-bordered border-2 w-full rounded-lg transition-colors duration-200"
+          [class.select-success]="campoCompleto('id_personal')" [class.select-error]="campoInvalido('id_personal')"
+          [attr.aria-invalid]="campoInvalido('id_personal')" [attr.aria-describedby]="
             campoInvalido('id_personal')
               ? 'agregar-personal-selector-error'
               : 'agregar-personal-selector-ayuda'
@@ -119,12 +121,7 @@
 
     </div>
 
-    @if (
-    funcionSeleccionada &&
-    !cargandoPersonal &&
-    !errorDisponibilidad &&
-    personalFiltrado.length === 0
-    ) {
+    @if ( funcionSeleccionada && !cargandoPersonal && !errorDisponibilidad && personalFiltrado.length === 0 ) {
     <div class="flex items-start gap-3 rounded-xl
                border border-warning/30 bg-warning/10 p-4" role="status">
       <i class="fa-solid fa-circle-info mt-0.5 text-warning" aria-hidden="true"></i>
@@ -160,31 +157,43 @@
 
       <textarea id="agregar-personal-observacion" formControlName="observacion" rows="3"
         placeholder="Ingrese información adicional sobre la asignación."
-        class="textarea textarea-bordered w-full"></textarea>
+        [class.textarea-success]="campoCompleto('observacion')" [class.textarea-error]="campoInvalido('observacion')"
+        [attr.aria-invalid]="campoInvalido('observacion')"
+        class="textarea textarea-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
+        appUppercase></textarea>
     </div>
   </fieldset>
 
-  <!-- ACCIONES -->
-  <div class="flex flex-col-reverse gap-3 border-t border-base-300
-           pt-4 sm:flex-row sm:justify-end">
-    <button type="button" class="btn btn-ghost" [disabled]="isLoading" (click)="cancelar()">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-      Volver al listado
-    </button>
+  <!-- ================================================= -->
+  <!-- FOOTER -->
+  <!-- ================================================= -->
+  <footer class="flex shrink-0 flex-col-reverse gap-3
+           border-t border-base-300 bg-base-100
+           px-5 py-4 sm:flex-row sm:items-center
+           sm:justify-center sm:px-6">
 
-    <button type="submit" class="btn btn-primary" [disabled]="
+    <div class="flex flex-col-reverse gap-5 sm:flex-row sm:justify-end">
+
+      <button type="button" class="btn btn-ghost" [disabled]="isLoading" (click)="cancelar()">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Volver al listado
+      </button>
+
+      <button type="submit" class="btn btn-primary" [disabled]="
         isLoading ||
         cargandoPersonal ||
         !!errorDisponibilidad ||
         personalFiltrado.length === 0
       ">
-      @if (isLoading) {
-      <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-      Agregando...
-      } @else {
-      <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
-      Agregar personal
-      }
-    </button>
-  </div>
+        @if (isLoading) {
+        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+        Agregando...
+        } @else {
+        <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+        Agregar personal
+        }
+      </button>
+    </div>
+
+  </footer>
 </form>

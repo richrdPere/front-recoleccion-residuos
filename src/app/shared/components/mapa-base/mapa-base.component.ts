@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Inject, Input, NgZone, OnChanges, OnDestroy, Output, PLATFORM_ID, SimpleChanges, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import type { GeoJSONSource, IControl, Map as MapboxMap, Marker, MapMouseEvent, } from 'mapbox-gl';
-import type { FeatureCollection, Geometry, Polygon } from 'geojson';
+import type { FeatureCollection, Geometry, Polygon, MultiPolygon } from 'geojson';
 
 // Environment
 import { environment } from '../../../../environments/environment';
@@ -42,10 +42,7 @@ interface ControlDibujoZona extends IControl {
 interface ZonaVisualMapa {
   nombre: string;
   color: string | null;
-  poligono_geojson: {
-    type: 'Polygon';
-    coordinates: number[][][];
-  } | null;
+  poligono_geojson: Polygon | MultiPolygon | null;
 }
 
 type ConstructorDibujoZona = new (
@@ -104,6 +101,10 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() mostrarVerticesRuta = true;
   @Input() puntosOperativos: PuntoOperativoMapa[] = [];
   @Input() puntoOperativoTemporal: PuntoOperativoMapa | null = null;
+
+  @Input() enfocarTrazado = false;
+
+
   @Output() coordenadaPuntoSeleccionada = new EventEmitter<[number, number]>();
 
   @Output() coordenadaSeleccionada = new EventEmitter<[number, number]>();
@@ -357,6 +358,7 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.configurarEditorZona();
 
         this.centrarSeleccionado();
+        this.ajustarVistaAlTrazado();
       });
 
       this.mapa.on('error', (evento) => {
@@ -395,6 +397,8 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     this.ngZone.runOutsideAngular(() => {
       this.actualizarMarcadores();
+
+      if (changes['coordenadasRuta'] || changes['enfocarTrazado']) this.ajustarVistaAlTrazado();
       if (changes['zonas'] || changes['mostrarZonas']) this.actualizarZonas();
       if (changes['detalle'] || changes['mostrarRuta']) this.actualizarRuta();
       if (changes['detalle'] || changes['mostrarPuntos']) this.actualizarPuntos();
@@ -421,50 +425,68 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
   private actualizarZonaVisual(): void {
     const mapa = this.mapa;
 
-    if (
-      this.destruido ||
-      !mapa ||
-      !this.listo
-    ) {
+    if (this.destruido || !mapa || !this.listo) {
       return;
     }
 
-    const geometria = this.zonaVisual?.poligono_geojson;
+    const recibida = this.zonaVisual?.poligono_geojson;
+    let geometria: Polygon | MultiPolygon | null = null;
+    let poligonos: number[][][][] = [];
 
-    if (
-      geometria &&
-      (
-        geometria.type !== 'Polygon' ||
-        !this.poligonoValido(geometria.coordinates)
-      )
-    ) {
-      this.ngZone.run(() => {
-        this.mapaError.emit(
-          'El polígono de la zona no tiene una estructura válida.',
+    if (recibida) {
+      if (recibida.type === 'Polygon') {
+        poligonos = [recibida.coordinates];
+      } else if (recibida.type === 'MultiPolygon') {
+        poligonos = recibida.coordinates;
+      }
+
+      const valida =
+        Array.isArray(poligonos) &&
+        poligonos.length > 0 &&
+        poligonos.every(
+          (anillos) =>
+            Array.isArray(anillos) &&
+            anillos.length > 0 &&
+            anillos.every(
+              (anillo) =>
+                Array.isArray(anillo) &&
+                anillo.every(
+                  (punto) => Array.isArray(punto),
+                ),
+            ) &&
+            this.poligonoValido(anillos),
         );
-      });
 
-      return;
+      if (valida) {
+        geometria = recibida;
+      } else {
+        poligonos = [];
+
+        this.ngZone.run(() => {
+          this.mapaError.emit(
+            'La delimitación de la zona no tiene una estructura válida.',
+          );
+        });
+      }
     }
 
-    const data: FeatureCollection<Polygon> = {
+    // Vaciar la fuente también elimina cualquier zona anterior
+    // si la nueva geometría es inexistente o inválida.
+    const data: FeatureCollection<Polygon | MultiPolygon> = {
       type: 'FeatureCollection',
       features: geometria
-        ? [
-          {
-            type: 'Feature',
-            geometry: geometria,
-            properties: {
-              nombre: this.zonaVisual?.nombre ?? '',
-              color: this.colorSeguro(this.zonaVisual?.color),
-            },
+        ? [{
+          type: 'Feature',
+          geometry: geometria,
+          properties: {
+            nombre: this.zonaVisual?.nombre ?? '',
+            color: this.colorSeguro(this.zonaVisual?.color),
           },
-        ]
+        }]
         : [],
     };
 
     const fuenteId = 'zona-detalle-source';
-
     const fuente = mapa.getSource(fuenteId) as
       GeoJSONSource | undefined;
 
@@ -477,7 +499,6 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
       });
     }
 
-    // Comprobar las capas independientemente de la fuente.
     if (!mapa.getLayer('zona-detalle-relleno')) {
       mapa.addLayer({
         id: 'zona-detalle-relleno',
@@ -502,20 +523,64 @@ export class MapaBaseComponent implements AfterViewInit, OnChanges, OnDestroy {
       });
     }
 
-    const coordenadas = geometria?.coordinates[0];
-
-    if (!coordenadas?.length || !this.mapboxgl) {
+    if (!geometria || !this.mapboxgl) {
       return;
     }
 
     const limites = new this.mapboxgl.LngLatBounds();
 
-    for (const [longitud, latitud] of coordenadas) {
-      limites.extend([longitud, latitud]);
+    for (const poligono of poligonos) {
+      for (const anillo of poligono) {
+        for (const punto of anillo) {
+          limites.extend([punto[0], punto[1]]);
+        }
+      }
     }
 
+    if (!limites.isEmpty()) {
+      mapa.resize();
+
+      mapa.fitBounds(limites, {
+        padding: 40,
+        maxZoom: 16,
+        duration: 0,
+      });
+    }
+  }
+
+  private ajustarVistaAlTrazado(): void {
+    const mapa = this.mapa;
+    const mapboxgl = this.mapboxgl;
+
+    if (
+      !this.enfocarTrazado ||
+      !mapa ||
+      !mapboxgl ||
+      !this.listo ||
+      this.destruido ||
+      this.coordenadasRuta.length < 2
+    ) {
+      return;
+    }
+
+    if (
+      !this.coordenadasRuta.every(
+        (posicion) => this.posicionValida(posicion),
+      )
+    ) {
+      return;
+    }
+
+    const limites = new mapboxgl.LngLatBounds();
+
+    for (const posicion of this.coordenadasRuta) {
+      limites.extend([posicion[0], posicion[1]]);
+    }
+
+    mapa.resize();
+
     mapa.fitBounds(limites, {
-      padding: 45,
+      padding: 40,
       maxZoom: 16,
       duration: 0,
     });

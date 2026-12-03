@@ -401,10 +401,7 @@
 
                 <div class="grid max-h-64 grid-cols-1 gap-3
                            overflow-y-auto md:grid-cols-2">
-                  @for (
-                  personal of recolectoresDisponibles;
-                  track personal.id_personal
-                  ) {
+                  @for ( personal of recolectoresSeleccionables; track personal.id_personal ) {
                   <label class="flex cursor-pointer items-center gap-3
                                rounded-xl border border-base-300 p-3
                                hover:bg-base-200/40">

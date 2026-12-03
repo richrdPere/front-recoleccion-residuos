@@ -132,28 +132,55 @@
                 </div>
 
                 <!-- DURACIÓN -->
-                <div>
-                  <label for="version-duracion" class="mb-2 block text-sm font-semibold">
-                    Duración estimada (min)
-                    @if (esRequerido('duracion_estimada_min')) {
+                <fieldset class="min-w-0" aria-describedby="version-duracion-ayuda version-duracion-error">
+                  <legend class="mb-2 text-sm font-semibold">
+                    Duración estimada
                     <span class="font-bold text-red-500">*</span>
-                    }
-                  </label>
+                  </legend>
 
-                  <input id="version-duracion" type="number" formControlName="duracion_estimada_min"
-                    class="input input-bordered border-2 w-full placeholder-gray-400 rounded-lg transition-colors duration-200"
-                    min="0" step="any" placeholder="Ej. 90"
-                    [class.input-success]="campoCompleto('duracion_estimada_min')"
-                    [class.input-error]="campoInvalido('duracion_estimada_min')"
-                    [attr.aria-invalid]="campoInvalido('duracion_estimada_min')"
-                    [attr.aria-describedby]="campoInvalido('duracion_estimada_min') ? 'duracion-estimada-error' : null" />
+                  <div class="grid grid-cols-2 gap-3">
 
-                  @if (campoInvalido('duracion_estimada_min')) {
-                  <p id="duracion-estimada-error" class="mt-1 text-xs text-error">
-                    Ingresa una duración mayor que cero.
+                    <!-- HORAS -->
+                    <div>
+                      <label for="version-duracion-horas" class="mb-1 block text-sm">
+                        Horas
+                      </label>
+
+                      <input id="version-duracion-horas" type="number" formControlName="duracion_horas" min="0" step="1"
+                        placeholder="Ej. 3" class="input input-bordered border-2 w-full rounded-lg"
+                        [class.input-error]="duracionInvalida" [attr.aria-invalid]="duracionInvalida"
+                        [class.input-success]="!duracionInvalida"
+                        aria-describedby="version-duracion-ayuda version-duracion-error" />
+                    </div>
+
+                    <!-- MINUTOS -->
+                    <div>
+                      <label for="version-duracion-minutos" class="mb-1 block text-sm">
+                        Minutos
+                      </label>
+
+                      <input id="version-duracion-minutos" type="number" formControlName="duracion_minutos" min="0"
+                        max="59" step="1" placeholder="Ej. 30" class="input input-bordered border-2 w-full rounded-lg"
+                        [class.input-error]="duracionInvalida" [attr.aria-invalid]="duracionInvalida"
+                        [class.input-success]="!duracionInvalida"
+                        aria-describedby="version-duracion-ayuda version-duracion-error" />
+                    </div>
+                  </div>
+
+                  <p id="version-duracion-ayuda" class="mt-2 text-xs text-base-content/60">
+                    Para horas completas, deja los minutos en 0.
+                    Ejemplo: 3 horas y 30 minutos.
                   </p>
-                  }
-                </div>
+
+                  <div id="version-duracion-error" aria-live="polite">
+                    @if (duracionInvalida) {
+                    <p class="mt-1 text-xs text-error">
+                      Ingresa horas enteras desde 0 y minutos entre 0 y 59.
+                      La duración total debe ser mayor que cero.
+                    </p>
+                    }
+                  </div>
+                </fieldset>
 
                 <!-- FECHA DESDE -->
                 <div>

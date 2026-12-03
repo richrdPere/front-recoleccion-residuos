@@ -5,6 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
 
+// Directives
+import { UppercaseDirective } from 'src/app/shared/directives/uppercase.directive';
+
 // Services
 import { ProgramacionPersonalService } from 'src/app/features/programaciones/services/programacion_personal.service';
 
@@ -35,6 +38,7 @@ const textoNoVacio: ValidatorFn = (
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    UppercaseDirective,
   ],
   templateUrl: './programaciones-personal-retirar.component.html',
   styles: ``,
@@ -51,11 +55,11 @@ export class ProgramacionesPersonalRetirarComponent implements OnChanges {
   // ============================================================
 
   @Input() programacion_id: number | null = null;
-  @Input() asignacionSeleccionada:    ProgramacionPersonalAsignadoData | null = null;
+  @Input() asignacionSeleccionada: ProgramacionPersonalAsignadoData | null = null;
 
   @Output() cancelado = new EventEmitter<void>();
 
-  @Output() personalRetirado =    new EventEmitter<RemovePersonalProgramacionData>();
+  @Output() personalRetirado = new EventEmitter<RemovePersonalProgramacionData>();
 
   @Output() guardandoChange = new EventEmitter<boolean>();
 
@@ -274,5 +278,25 @@ export class ProgramacionesPersonalRetirarComponent implements OnChanges {
     if (!this.isLoading) {
       this.cancelado.emit();
     }
+  }
+
+  campoCompleto(campo: string): boolean {
+    const control = this.formRetirar.get(campo);
+
+    if (!control || control.disabled || !control.valid) {
+      return false;
+    }
+
+    const value = control.value;
+
+    if (typeof value === 'string') {
+      return value.trim().length > 0;
+    }
+
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    return value !== null && value !== undefined;
   }
 }

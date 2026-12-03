@@ -39,6 +39,29 @@ type ActualizarConductorPayload = Parameters<ConductorService['updateConductor']
 // ============================================================
 // VALIDADORES
 // ============================================================
+const ordenFechasPersonal: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  if (control.get('sin_fecha_salida')?.value === true) {
+    return null;
+  }
+
+  const ingreso = control.get('fecha_ingreso');
+  const salida = control.get('fecha_salida');
+
+  if (
+    !ingreso?.value ||
+    !salida?.value ||
+    ingreso.invalid ||
+    salida.invalid
+  ) {
+    return null;
+  }
+
+  return ingreso.value <= salida.value
+    ? null
+    : { ordenFechasPersonal: true };
+};
 
 const textoNoVacio: ValidatorFn = (
   control: AbstractControl,
@@ -158,6 +181,13 @@ export class PersonalFormComponent implements OnChanges {
   isLoading = false;
   modalWidthClass = 'max-w-4xl';
 
+  readonly estadosLicencia: { value: string; label: string }[] = [
+    { value: 'VIGENTE', label: 'VIGENTE' },
+    { value: 'VENCIDA', label: 'VENCIDA' },
+    { value: 'SUSPENDIDA', label: 'SUSPENDIDA' },
+    { value: 'REVOCADA', label: 'REVOCADA' },
+  ];
+
   // Identifica si corresponde crear o actualizar el conductor.
   tienePerfilConductor = false;
 
@@ -171,6 +201,15 @@ export class PersonalFormComponent implements OnChanges {
     private readonly cdr: ChangeDetectorRef,
   ) {
     this.formPersonal = this.crearFormulario();
+
+    this.formPersonal
+      .get('sin_fecha_salida')!
+      .valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.sincronizarFechaSalida();
+        this.cdr.markForCheck();
+      });
 
     this.formPersonal
       .get('habilitar_conductor')!
@@ -227,7 +266,8 @@ export class PersonalFormComponent implements OnChanges {
       id_usuario: [null, [Validators.required, idValido]],
       codigo_empleado: ['', [Validators.required, textoNoVacio]],
       fecha_ingreso: ['', [Validators.required, fechaValida]],
-      fecha_salida: ['', [Validators.required, fechaValida]],
+      fecha_salida: ['', [fechaValida]],
+      sin_fecha_salida: [true],
       tipo_contrato: ['CONTRATADO', [Validators.required]],
       turno_preferente: [null],
       estado_laboral: [null],
@@ -309,6 +349,7 @@ export class PersonalFormComponent implements OnChanges {
         tipo_contrato: 'CONTRATADO',
         turno_preferente: null,
         estado_laboral: null,
+        sin_fecha_salida: true,
         observacion: '',
 
         habilitar_conductor: false,
@@ -327,6 +368,7 @@ export class PersonalFormComponent implements OnChanges {
     );
 
     this.sincronizarEstadoConductor();
+    this.sincronizarFechaSalida();
   }
 
   private cargarPersonal(personal: PersonalOperativoData): void {
@@ -345,6 +387,7 @@ export class PersonalFormComponent implements OnChanges {
         tipo_contrato: personal.tipo_contrato,
         turno_preferente: personal.turno_preferente ?? null,
         estado_laboral: personal.estado_laboral ?? null,
+        sin_fecha_salida: !personal.fecha_salida,
         observacion: personal.observacion ?? '',
 
         habilitar_conductor: !!conductor,
@@ -365,6 +408,7 @@ export class PersonalFormComponent implements OnChanges {
     );
 
     this.sincronizarEstadoConductor();
+    this.sincronizarFechaSalida();
   }
 
   // ============================================================
@@ -379,6 +423,7 @@ export class PersonalFormComponent implements OnChanges {
     this.normalizarCodigo();
     this.normalizarConductor();
     this.sincronizarEstadoConductor();
+    this.sincronizarFechaSalida();
 
     if (this.formPersonal.invalid) {
       this.formPersonal.markAllAsTouched();
@@ -392,14 +437,12 @@ export class PersonalFormComponent implements OnChanges {
       (opcion) => opcion.value === form.tipo_contrato,
     );
 
-    const turnoValido =
-      form.turno_preferente === null ||
+    const turnoValido = form.turno_preferente === null ||
       this.turnosPreferentes.some(
         (opcion) => opcion.value === form.turno_preferente,
       );
 
-    const estadoValido =
-      form.estado_laboral === null ||
+    const estadoValido = form.estado_laboral === null ||
       this.estadosLaborales.some(
         (opcion) => opcion.value === form.estado_laboral,
       );
@@ -416,16 +459,10 @@ export class PersonalFormComponent implements OnChanges {
 
     // Si una creación anterior guardó el personal pero falló el
     // conductor, el reintento actualizará ese mismo personal.
-    const esActualizacion =
-      this.modoEdicion || this.idPersonalPersistido !== null;
+    const esActualizacion = this.modoEdicion || this.idPersonalPersistido !== null;
+    const idPersonal = this.idPersonalPersistido ?? form.id_personal;
 
-    const idPersonal =
-      this.idPersonalPersistido ?? form.id_personal;
-
-    if (
-      esActualizacion &&
-      !this.identificadorValido(idPersonal)
-    ) {
+    if (esActualizacion && !this.identificadorValido(idPersonal)) {
       this.mostrarError(
         true,
         'Selecciona nuevamente el registro que deseas editar.',
@@ -438,7 +475,9 @@ export class PersonalFormComponent implements OnChanges {
       id_usuario: Number(form.id_usuario),
       codigo_empleado: form.codigo_empleado,
       fecha_ingreso: form.fecha_ingreso,
-      fecha_salida: form.fecha_salida,
+      fecha_salida: form.sin_fecha_salida === true
+        ? null
+        : form.fecha_salida,
       tipo_contrato: form.tipo_contrato,
       turno_preferente: form.turno_preferente ?? null,
       observacion: String(form.observacion ?? '').trim() || null,
@@ -624,6 +663,48 @@ export class PersonalFormComponent implements OnChanges {
       /^\d+$/.test(String(value)) &&
       Number(value) > 0
     );
+  }
+
+  get sinFechaSalida(): boolean {
+    return this.formPersonal.get('sin_fecha_salida')?.value === true;
+  }
+
+  private sincronizarFechaSalida(): void {
+    const salida = this.formPersonal.get('fecha_salida')!;
+
+    if (this.sinFechaSalida) {
+      salida.setValidators([fechaValida]);
+      salida.disable({ emitEvent: false });
+    } else {
+      salida.setValidators([
+        Validators.required,
+        fechaValida,
+      ]);
+      salida.enable({ emitEvent: false });
+    }
+
+    salida.updateValueAndValidity({ emitEvent: false });
+    this.formPersonal.updateValueAndValidity({ emitEvent: false });
+  }
+
+  get fechasPersonalInvalidas(): boolean {
+    return (
+      this.formPersonal.hasError('ordenFechasPersonal') &&
+      (
+        this.formPersonal.get('fecha_ingreso')?.touched === true ||
+        this.formPersonal.get('fecha_salida')?.touched === true
+      )
+    );
+  }
+
+  get ayudaFechaSalida(): string {
+    const tipo = this.formPersonal.get('tipo_contrato')?.value;
+
+    if (tipo === 'NOMBRADO') {
+      return 'Puede registrarse sin fecha de salida. Si corresponde registrar una salida, desmarca la opción e indica la fecha.';
+    }
+
+    return 'Indica la fecha cuando esté definida para este vínculo. El tipo de contrato por sí solo no determina su duración.';
   }
 
   // ============================================================

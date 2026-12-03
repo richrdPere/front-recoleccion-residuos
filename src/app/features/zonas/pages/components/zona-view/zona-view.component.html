@@ -163,9 +163,9 @@
             </div>
 
             @if (detalle.poligono_geojson) {
-            <div class="overflow-hidden rounded-xl
-                           border border-base-300">
-              <mapa-base [zonaVisual]="detalle"></mapa-base>
+            <div class="overflow-hidden rounded-xl border border-base-300" style="height: clamp(300px, 50vh, 480px);">
+              <mapa-base [zonaVisual]="detalle" [mostrarZonas]="false" [mostrarRuta]="false"
+                [mostrarPuntos]="false"></mapa-base>
             </div>
             } @else {
             <div class="rounded-xl border border-dashed

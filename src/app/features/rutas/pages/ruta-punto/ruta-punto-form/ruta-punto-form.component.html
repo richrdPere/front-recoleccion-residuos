@@ -203,8 +203,7 @@
                   <textarea id="punto-descripcion" formControlName="descripcion" rows="3"
                     placeholder="Referencia o indicaciones del punto..." class="textarea textarea-bordered border-2 w-full
                            rounded-lg placeholder-gray-400
-                           transition-colors duration-200"
-                           [class.textarea-success]="
+                           transition-colors duration-200" [class.textarea-success]="
                       form.get('descripcion')?.valid &&
                       !!form.get('descripcion')?.value
                     " [class.textarea-error]="campoInvalido('descripcion')"
@@ -272,11 +271,12 @@
                 <div class="h-80 overflow-hidden rounded-2xl
                            border border-base-300 sm:h-96
                            lg:h-[clamp(280px,45vh,480px)]">
-                  <mapa-base class="block h-full w-full" [mostrarZonas]="false" [mostrarRuta]="false"
-                    [mostrarPuntos]="false" [habilitarEdicionZona]="false" [habilitarSeleccionRuta]="false"
-                    [habilitarSeleccionPunto]="!isSaving && !esExtremo" [mostrarVerticesRuta]="false"
-                    [puntosOperativos]="puntosMapa" [puntoOperativoTemporal]="puntoTemporal"
-                    [coordenadasRuta]="coordenadas" (coordenadaPuntoSeleccionada)="seleccionarEnMapa($event)"
+                  <mapa-base class="block h-full w-full" [enfocarTrazado]="true" [mostrarZonas]="false"
+                    [mostrarRuta]="false" [mostrarPuntos]="false" [habilitarEdicionZona]="false"
+                    [habilitarSeleccionRuta]="false" [habilitarSeleccionPunto]="!isSaving && !esExtremo"
+                    [mostrarVerticesRuta]="false" [puntosOperativos]="puntosMapa"
+                    [puntoOperativoTemporal]="puntoTemporal" [coordenadasRuta]="coordenadas"
+                    (coordenadaPuntoSeleccionada)="seleccionarEnMapa($event)"
                     (mapaError)="errorMapa = $event"></mapa-base>
                 </div>
                 } @else {
@@ -329,7 +329,7 @@
                 }
 
                 <!-- SELECTOR DEL TRAZADO -->
-                <div class="rounded-xl border border-base-300 p-3">
+                <!-- <div class="rounded-xl border border-base-300 p-3">
                   <h4 class="mb-3 text-sm font-semibold">
                     Selección desde el trazado
                   </h4>
@@ -343,7 +343,7 @@
                   Inicio y final usan automáticamente los extremos.
                   Para recolección, elige una ubicación del trazado
                   o ingresa las coordenadas del lugar de atención.
-                </p>
+                </p> -->
               </section>
             </div>
           </fieldset>

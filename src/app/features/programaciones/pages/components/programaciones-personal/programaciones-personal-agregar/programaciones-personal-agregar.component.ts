@@ -5,6 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
 
+// Directives
+import { UppercaseDirective } from 'src/app/shared/directives/uppercase.directive';
+
 // Services
 import { ProgramacionPersonalService } from 'src/app/features/programaciones/services/programacion_personal.service';
 
@@ -56,6 +59,7 @@ const idValido: ValidatorFn = (
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    UppercaseDirective,
   ],
   templateUrl: './programaciones-personal-agregar.component.html',
   styles: ``,
@@ -77,9 +81,9 @@ export class ProgramacionesPersonalAgregarComponent implements OnChanges {
   @Input() personalDisponible: PersonalProgramacionOption[] = [];
 
   @Input() funcionesDisponibles: FuncionProgramacionOption[] = [
-    { value: 'CONDUCTOR', label: 'Conductor' },
-    { value: 'RECOLECTOR', label: 'Recolector' },
-    { value: 'SUPERVISOR', label: 'Supervisor' },
+    { value: 'CONDUCTOR', label: 'CONDUCTOR' },
+    { value: 'RECOLECTOR', label: 'RECOLECTOR' },
+    // { value: 'SUPERVISOR', label: 'SUPERVISOR' },
   ];
 
   @Input() cargandoPersonal = false;
@@ -366,5 +370,25 @@ export class ProgramacionesPersonalAgregarComponent implements OnChanges {
     }
 
     this.cancelado.emit();
+  }
+
+  campoCompleto(campo: string): boolean {
+    const control = this.formAgregar.get(campo);
+
+    if (!control || control.disabled || !control.valid) {
+      return false;
+    }
+
+    const value = control.value;
+
+    if (typeof value === 'string') {
+      return value.trim().length > 0;
+    }
+
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    return value !== null && value !== undefined;
   }
 }

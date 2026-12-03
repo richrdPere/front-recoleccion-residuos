@@ -13,7 +13,7 @@ import { CreateRutaPuntoData, CreateRutaPuntoRequest, CreateRutaPuntoResponse, T
 
 // Componentes
 import { MapaBaseComponent, PuntoOperativoMapa } from 'src/app/shared/components/mapa-base/mapa-base.component';
-import { TrazadoSelectorComponent } from '../../components/trazado-selector/trazado-selector.component';
+// import { TrazadoSelectorComponent } from '../../components/trazado-selector/trazado-selector.component';
 
 // *********************************************************
 // VALIDADORES
@@ -89,7 +89,7 @@ type CampoNumerico =
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    TrazadoSelectorComponent,
+    // TrazadoSelectorComponent,
     MapaBaseComponent,
   ],
   templateUrl: './ruta-punto-form.component.html',
@@ -132,7 +132,7 @@ export class RutaPuntoFormComponent
   isSaving = false;
   errorFormulario: string | null = null;
 
-   modalWidthClass = 'max-w-6xl';
+  modalWidthClass = 'max-w-6xl';
 
   readonly tiposPunto = TIPOS_PUNTO;
 
@@ -239,7 +239,7 @@ export class RutaPuntoFormComponent
     ]),
 
     tiempo_estimado_min: new FormControl<number | null>(null, [
-       Validators.required,
+      Validators.required,
       numeroFinito,
       numeroEntero,
       Validators.min(1),
@@ -613,24 +613,49 @@ export class RutaPuntoFormComponent
   }
 
   private obtenerMensajeError(error: unknown): string {
-    if (typeof error === 'string' && error.trim()) {
-      return error;
+    const textoValido = (valor: unknown): string | null => {
+      return typeof valor === 'string' && valor.trim()
+        ? valor.trim()
+        : null;
+    };
+
+    const leerMensaje = (valor: unknown): string | null => {
+      if (!valor || typeof valor !== 'object') {
+        return null;
+      }
+
+      return textoValido(
+        (valor as { message?: unknown }).message,
+      );
+    };
+
+    if (typeof error === 'string') {
+      return textoValido(error) ||
+        'No se pudo guardar el punto.';
     }
 
-    const err = error as {
-      error?: { message?: unknown } | string;
+    if (!error || typeof error !== 'object') {
+      return 'No se pudo guardar el punto.';
+    }
+
+    const detalle = error as {
+      details?: unknown;
+      error?: unknown;
       message?: unknown;
-    } | null;
+    };
 
-    const mensajeBackend = typeof err?.error === 'string'
-      ? err.error
-      : err?.error?.message;
+    return (
+      // Error normalizado por HttpServiceHelper.
+      leerMensaje(detalle.details) ||
 
-    const mensaje = mensajeBackend ?? err?.message;
+      // HttpErrorResponse original de Angular.
+      leerMensaje(detalle.error) ||
 
-    return typeof mensaje === 'string' && mensaje.trim()
-      ? mensaje
-      : 'Ocurrió un error al guardar el punto.';
+      // Mensaje principal del error normalizado.
+      textoValido(detalle.message) ||
+
+      'No se pudo guardar el punto.'
+    );
   }
 
   // ================================

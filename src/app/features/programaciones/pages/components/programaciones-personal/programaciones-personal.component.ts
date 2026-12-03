@@ -198,11 +198,11 @@ export class ProgramacionesPersonalComponent
   abrirRetirarPersonal(
     asignacion: ProgramacionPersonalAsignadoData,
   ): void {
-    if (
-      this.loading ||
-      this.guardandoPersonal ||
-      asignacion.id_programacion !== this.programacion_id
-    ) {
+    if (this.loading || this.guardandoPersonal || asignacion.id_programacion !== this.programacion_id) {
+      return;
+    }
+
+    if (asignacion.estado_asignacion === 'RETIRADO') {
       return;
     }
 

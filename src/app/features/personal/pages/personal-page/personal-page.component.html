@@ -165,7 +165,7 @@
   <personal-form [mostrarModal]="mostrarModal" [modoEdicion]="modoEdicion" [personalSeleccionado]="personalSeleccionado"
     [usuariosDisponibles]="usuariosDisponibles" [tiposContrato]="tiposContrato" [turnosPreferentes]="turnosPreferentes"
     [estadosLaborales]="estadosLaborales" (modalCerrado)="cerrarModal()"
-    (personalCreado)="getPersonalPaginated()"></personal-form>
+    (personalGuardado)="onPersonalGuardado()"></personal-form>
 
   <!-- Modal para ver detalle del personal -->
   <personal-view [mostrarModal]="mostrarModalView" [personal_id]="personal_id" (modalCerrado)="cerrarModalInfo()" />
@@ -236,7 +236,7 @@
             <th class="min-w-40"> Turno preferente </th>
             <th class="min-w-40 text-center"> Estado laboral </th>
             <th class="min-w-64"> Conductor </th>
-            <th class="min-w-36 text-center"> Estado </th>
+            <!-- <th class="min-w-36 text-center"> Estado </th> -->
             <th class="min-w-44"> Actualización </th>
             <th class="w-32 text-center"> Acciones </th>
           </tr>
@@ -304,9 +304,9 @@
             </td>
 
             <!-- Estado -->
-            <td>
+            <!-- <td>
               <div class="skeleton mx-auto h-6 w-24"></div>
-            </td>
+            </td> -->
 
             <!-- Actualización -->
             <td>
@@ -419,12 +419,10 @@
 
             <td>
               <div class="flex max-w-52 flex-wrap gap-1.5">
-                @for (
-                rol of pers.usuario.roles;
-                track rol.id_rol
-                ) {
-                <span class="badge badge-outline whitespace-nowrap
-                               text-xs" [title]="rol.descripcion ?? rol.nombre">
+                @for ( rol of pers.usuario.roles; track rol.id_rol ) {
+                <span class="badge badge-soft badge-sm font-semibold" [class.badge-primary]="rol.nombre"
+                  [class.badge-neutral]="!rol.nombre" [class.opacity-50]="!rol.nombre"
+                  [title]="rol.descripcion ?? rol.nombre">
                   <i class="fa-solid fa-user-shield"></i>
 
                   {{ rol.nombre.replaceAll('_', ' ') }}
@@ -440,13 +438,11 @@
             <!-- =========================================== -->
             <!-- CONTRATO -->
             <!-- =========================================== -->
-
             <td>
-              <span class="badge badge-soft badge-info
-                           whitespace-nowrap">
-                <i class="fa-regular fa-file-lines"></i>
+              <span class="badge badge-soft whitespace-nowrap" [ngClass]="obtenerClaseContrato(pers.tipo_contrato)">
+                <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
 
-                {{ pers.tipo_contrato.replaceAll('_', ' ') }}
+                {{ obtenerNombreContrato(pers.tipo_contrato) }}
               </span>
 
               <p class="mt-1.5 text-xs text-base-content/50">
@@ -458,6 +454,10 @@
               <p class="mt-0.5 text-xs text-base-content/50">
                 Hasta
                 {{ pers.fecha_salida | date: 'dd/MM/yyyy' }}
+              </p>
+              } @else {
+              <p class="mt-0.5 text-xs text-base-content/50">
+                Sin fecha de salida definida
               </p>
               }
             </td>
@@ -485,8 +485,7 @@
                 }
 
                 @default {
-                <i class="fa-solid fa-rotate
-                                   text-base-content/50"></i>
+                <i class="fa-solid fa-rotate text-base-content/50"></i>
                 }
                 }
 
@@ -587,7 +586,7 @@
             <!-- ESTADO DEL REGISTRO -->
             <!-- =========================================== -->
 
-            <td class="text-center">
+            <!-- <td class="text-center">
               <div class="inline-flex items-center justify-center gap-2">
                 <input type="checkbox" class="toggle toggle-sm border-error bg-error/70
                              checked:border-success checked:bg-success" [checked]="pers.estado"
@@ -602,7 +601,7 @@
                   {{ pers.estado ? 'Activo' : 'Inactivo' }}
                 </span>
               </div>
-            </td>
+            </td> -->
 
             <!-- =========================================== -->
             <!-- ACTUALIZACIÓN -->
@@ -651,13 +650,13 @@
                 </div>
 
                 <!-- Eliminar -->
-                <div class="tooltip tooltip-left" data-tip="Eliminar personal">
+                <!-- <div class="tooltip tooltip-left" data-tip="Eliminar personal">
                   <button type="button" class="btn btn-ghost btn-circle btn-sm
                                text-error hover:bg-error/10" (click)="eliminarPersonal(pers)"
                     aria-label="Eliminar personal">
                     <i class="fa-solid fa-trash"></i>
                   </button>
-                </div>
+                </div> -->
               </div>
             </td>
           </tr>
